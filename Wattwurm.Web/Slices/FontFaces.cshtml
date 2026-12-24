@@ -1,0 +1,20 @@
+@* Not in app.css, because the font URLs need their version parameter *@
+<style>
+@foreach ((string family, string file) in Families)
+{
+	foreach (int weight in Weights)
+	{
+		<text>@@font-face { font-family: "@family"; font-weight: @weight; font-display: swap; src: url("@WebAssets.Url($"fonts/{file}-latin-{weight}-normal.woff2")") format("woff2"); }
+</text>
+	}
+}
+</style>
+@functions {
+	private static readonly (string Family, string File)[] Families =
+	[
+		("IBM Plex Sans", "ibm-plex-sans"),
+		("IBM Plex Mono", "ibm-plex-mono")
+	];
+
+	private static readonly int[] Weights = [400, 500];
+}

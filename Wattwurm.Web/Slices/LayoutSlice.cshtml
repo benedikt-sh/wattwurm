@@ -1,0 +1,25 @@
+@inherits RazorLayoutSlice<LayoutModel>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<title>@Model.Title - wattwurm</title>
+	<link rel="icon" type="image/svg+xml" href="@WebAssets.Url("logo.svg")">
+	<link rel="stylesheet" href="@WebAssets.Url("app.css")">
+	@(await RenderPartialAsync(Wattwurm.Web.Slices.FontFaces.Create()))
+	<script src="@WebAssets.Url("htmx.min.js")" defer></script>
+</head>
+<body>
+	<header class="header">
+		<nav class="page">
+			<a class="brand" href="/">@WebAssets.Logo wattwurm</a>
+			<a class="tab" href="/" aria-current="page">Devices</a>
+		</nav>
+	</header>
+	<main class="page">
+		@await RenderBodyAsync()
+	</main>
+</body>
+</html>
