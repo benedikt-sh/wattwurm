@@ -46,6 +46,7 @@ jobs:
             --configuration Release
 
   publish:
+    if: github.event_name == 'push'
     strategy:
       matrix:
         include:
