@@ -36,16 +36,15 @@
 
 	<!-- Icons are written into the HTML and not served as files -->
 	<ItemGroup>
-		<LucideDeviceIcon Include="server;server-nas;hard-drive;pc-case;monitor;laptop;circuit-board;router;ethernet-port" />
-		<LucideDeviceIcon Include="network;printer;tv;speaker;gamepad-2;lamp-desk;lightbulb;refrigerator;snowflake" />
-		<LucideDeviceIcon Include="washing-machine;coffee;microwave;heater;fan;fish;wrench;plug" />
-		<LucideInterfaceIcon Include="power;power-off;history;circle-check;circle-arrow-up;copy;check;lock;ellipsis" />
-		<LucideInterfaceIcon Include="chevron-left;user;user-cog;user-shield;key-round;trash-2;triangle-alert;eye;pencil" />
-		<TablerDeviceIcon Include="access-point;desk" />
+		<LucideIcon Include="server;server-nas;hard-drive;pc-case;monitor;laptop;circuit-board;router;ethernet-port" />
+		<LucideIcon Include="network;printer;tv;speaker;gamepad-2;lamp-desk;lightbulb;refrigerator;snowflake" />
+		<LucideIcon Include="washing-machine;coffee;microwave;heater;fan;fish;wrench;plug" />
+		<LucideIcon Include="power;power-off;history;circle-check;circle-arrow-up;copy;check;lock;ellipsis" />
+		<LucideIcon Include="chevron-left;user;user-cog;user-shield;key-round;trash-2;triangle-alert;eye;pencil" />
+		<TablerIcon Include="access-point;desk" />
 
-		<IconFile Include="@(LucideDeviceIcon->'$(NodeModules)lucide-static/icons/%(Identity).svg')" />
-		<IconFile Include="@(LucideInterfaceIcon->'$(NodeModules)lucide-static/icons/%(Identity).svg')" />
-		<IconFile Include="@(TablerDeviceIcon->'$(NodeModules)@tabler/icons/icons/outline/%(Identity).svg')" />
+		<IconFile Include="@(LucideIcon->'$(NodeModules)lucide-static/icons/%(Identity).svg')" />
+		<IconFile Include="@(TablerIcon->'$(NodeModules)@tabler/icons/icons/outline/%(Identity).svg')" />
 		<EmbeddedResource Include="@(IconFile)" Link="Icons/%(Filename)%(Extension)" />
 	</ItemGroup>
 
