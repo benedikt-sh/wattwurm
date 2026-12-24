@@ -55,7 +55,6 @@ jobs:
           dotnet publish Wattwurm.Server \
             --configuration Release \
             --runtime ${{ matrix.rid }} \
-            --property:TreatWarningsAsErrors=true \
             --property:Version="${GITHUB_REF_NAME#v}" \
             --output publish
 

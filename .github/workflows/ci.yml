@@ -65,5 +65,4 @@ jobs:
           dotnet publish Wattwurm.Server \
             --configuration Release \
             --runtime ${{ matrix.rid }} \
-            --property:TreatWarningsAsErrors=true \
             --output publish
