@@ -38,7 +38,15 @@ jobs:
             --configuration Release
 
   publish:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-latest
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout
@@ -53,6 +61,6 @@ jobs:
         run: |
           dotnet publish Wattwurm.Server \
             --configuration Release \
-            --runtime linux-arm64 \
+            --runtime ${{ matrix.rid }} \
             --property:TreatWarningsAsErrors=true \
             --output publish
