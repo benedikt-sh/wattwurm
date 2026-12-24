@@ -1,3 +1,8 @@
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+	<img src="docs/logo-light.svg" alt="wattwurm logo" width="128">
+</picture>
+
 # wattwurm
 
 > [!WARNING]
