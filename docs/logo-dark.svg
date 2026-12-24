@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+	<clipPath id="worm-holes">
+		<path d="M-50-50H250V138H173a27 11.5 0 0 1-54 0H101a39 15 0 0 1-78 0H-50z" />
+	</clipPath>
+	<rect x="12" y="12" width="176" height="176" rx="26" fill="#394347" stroke="#394347" stroke-width="8" />
+	<g fill="#14181a">
+		<ellipse cx="62" cy="138" rx="39" ry="15" />
+		<ellipse cx="146" cy="138" rx="27" ry="11.5" />
+	</g>
+	<g clip-path="url(#worm-holes)">
+		<g fill="#d3d9dc">
+			<path d="M34 137h56v1a28 13.4 0 0 1-56 0z" />
+			<path d="M62 138C62 114 58 94 70 80C77 71 87 67 98 69" fill="none" stroke="#d3d9dc" stroke-width="56" />
+			<circle cx="98" cy="69" r="28" />
+			<path d="M132.5 137h27v1a13.5 6.5 0 0 1-27 0z" />
+			<path d="M132.5 138C132.5 116 137 104 153.7 89.7L166.3 102.3C156.5 113 156 122 159.5 138z" />
+			<circle cx="160" cy="96" r="8.9" />
+		</g>
+		<path d="M33.2 122L90 120M34.1 93.7L90.3 102.4" stroke="#394347" stroke-width="8" />
+		<g fill="#1c2225">
+			<circle cx="90" cy="69" r="7" />
+			<circle cx="111" cy="70" r="7" />
+		</g>
+	</g>
+</svg>
