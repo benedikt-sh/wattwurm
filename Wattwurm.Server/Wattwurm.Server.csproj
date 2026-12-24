@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<AssemblyName>wattwurm</AssemblyName>
+		<PublishAot>true</PublishAot>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Wattwurm.Api\Wattwurm.Api.csproj" />
+		<ProjectReference Include="..\Wattwurm.Web\Wattwurm.Web.csproj" />
+	</ItemGroup>
+
+</Project>

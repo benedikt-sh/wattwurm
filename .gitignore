@@ -61,6 +61,5 @@ nunit-*.xml
 # Rider / ReSharper personal settings
 *.DotSettings.user
 
-# config files
+# config file
 config.yml
-devices.yml

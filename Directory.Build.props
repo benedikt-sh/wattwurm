@@ -1,0 +1,12 @@
+<Project>
+
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsAotCompatible>true</IsAotCompatible>
+		<!-- Only on by default in projects with PublishAot. Endpoints in class libraries fail at runtime without it. -->
+		<EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+	</PropertyGroup>
+
+</Project>
