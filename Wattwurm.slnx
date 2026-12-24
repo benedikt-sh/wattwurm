@@ -1,0 +1,7 @@
+<Solution>
+	<Project Path="Wattwurm.Server/Wattwurm.Server.csproj" />
+	<Project Path="Wattwurm.Web/Wattwurm.Web.csproj" />
+	<Project Path="Wattwurm.Api/Wattwurm.Api.csproj" />
+	<Project Path="Wattwurm.Core/Wattwurm.Core.csproj" />
+	<Project Path="Wattwurm.Tests/Wattwurm.Tests.csproj" />
+</Solution>
