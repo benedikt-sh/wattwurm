@@ -122,6 +122,14 @@ resharper_keep_existing_invocation_parens_arrangement = true
 resharper_keep_existing_expr_member_arrangement = true
 resharper_keep_existing_linebreaks = true
 
+# One blank line between fields and properties, also when they are on a single line
+resharper_csharp_blank_lines_around_single_line_field = 1
+resharper_blank_lines_around_single_line_property = 1
+resharper_blank_lines_around_single_line_auto_property = 1
+
+# One blank line before return, throw, break and continue
+resharper_blank_lines_before_control_transfer_statements = 1
+
 # Var preferences mirrored for ReSharper's own engine
 resharper_use_var_when_evident = true
 resharper_suggest_var_or_type_built_in_types = use_explicit_type

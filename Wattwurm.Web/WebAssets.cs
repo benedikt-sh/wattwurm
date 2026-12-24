@@ -12,11 +12,14 @@ namespace Wattwurm.Web;
 public static class WebAssets
 {
 	private const string RequestPath = "/assets";
+
 	private const string VersionParameter = "v";
 
 	// ManifestEmbeddedFileProvider needs the XML classes, which add 5 MB to the native binary.
 	private static readonly EmbeddedFileProvider EmbeddedFiles = new(typeof(WebAssets).Assembly, "Wattwurm.Web");
+
 	private static readonly ConcurrentDictionary<string, string> Urls = new();
+
 	private static readonly ConcurrentDictionary<string, HtmlString> Icons = new();
 
 	public static HtmlString Logo { get; } = CreateSvg("logo", "0 0 200 200", "Assets/logo.svg");
@@ -50,6 +53,7 @@ public static class WebAssets
 	private static string ComputeVersion(string path)
 	{
 		using Stream stream = OpenRead($"Assets/{path}");
+
 		return Convert.ToHexStringLower(SHA256.HashData(stream))[..12];
 	}
 
@@ -61,6 +65,7 @@ public static class WebAssets
 		int contentStart = svg.IndexOf('>', svg.IndexOf("<svg", StringComparison.Ordinal)) + 1;
 		int contentEnd = svg.LastIndexOf("</svg>", StringComparison.Ordinal);
 		string content = svg[contentStart..contentEnd].Trim();
+
 		return new HtmlString($"""<svg class="{cssClass}" viewBox="{viewBox}" aria-hidden="true">{content}</svg>""");
 	}
 

@@ -73,6 +73,7 @@ public partial class WebTests(WebApplicationFactory<Program> factory) : IClassFi
 	private async Task<string> GetPageAsync()
 	{
 		using HttpClient client = factory.CreateClient();
+
 		return await client.GetStringAsync("/", TestContext.Current.CancellationToken);
 	}
 
