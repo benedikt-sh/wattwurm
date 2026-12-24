@@ -6,6 +6,7 @@ changelog:
     - title: Dependencies
       labels:
         - nuget-deps
+        - npm-deps
         - github-actions-deps
     - title: Other Changes
       labels:

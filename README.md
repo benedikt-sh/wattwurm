@@ -11,3 +11,15 @@
 Unofficial self-hosted, web-based management tool for Shelly Gen2 and newer devices.
 
 Not affiliated with or endorsed by Shelly Group.
+
+## Development
+
+Needs the .NET SDK from `global.json`, Node.js and pnpm.
+
+```bash
+pnpm install
+```
+
+```bash
+dotnet run --project Wattwurm.Server
+```

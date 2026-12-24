@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<NodeModules>$(MSBuildThisFileDirectory)../node_modules/</NodeModules>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -9,11 +10,46 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" />
 		<PackageReference Include="RazorSlices" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Wattwurm.Core\Wattwurm.Core.csproj" />
 	</ItemGroup>
+
+	<!-- Everything in Assets is served under /assets -->
+	<ItemGroup>
+		<Font Include="ibm-plex-sans;ibm-plex-mono" Weight="400" />
+		<Font Include="ibm-plex-sans;ibm-plex-mono" Weight="500" />
+		<FontFile Include="@(Font->'$(NodeModules)@fontsource/%(Identity)/files/%(Identity)-latin-%(Weight)-normal.woff2')" />
+
+		<EmbeddedResource Include="Assets/**" />
+		<EmbeddedResource Include="$(NodeModules)htmx.org/dist/htmx.min.js" Link="Assets/htmx.min.js" />
+		<EmbeddedResource Include="@(FontFile)" Link="Assets/fonts/%(Filename)%(Extension)" />
+		<EmbeddedResource Include="$(NodeModules)htmx.org/LICENSE" Link="Assets/licenses/htmx.txt" />
+		<EmbeddedResource Include="$(NodeModules)@fontsource/ibm-plex-sans/LICENSE" Link="Assets/licenses/ibm-plex-sans.txt" />
+		<EmbeddedResource Include="$(NodeModules)@fontsource/ibm-plex-mono/LICENSE" Link="Assets/licenses/ibm-plex-mono.txt" />
+		<EmbeddedResource Include="$(NodeModules)lucide-static/LICENSE" Link="Assets/licenses/lucide.txt" />
+		<EmbeddedResource Include="$(NodeModules)@tabler/icons/LICENSE" Link="Assets/licenses/tabler-icons.txt" />
+	</ItemGroup>
+
+	<!-- Icons are written into the HTML and not served as files -->
+	<ItemGroup>
+		<LucideIcon Include="server;server-nas;hard-drive;pc-case;monitor;laptop;circuit-board;router;ethernet-port" />
+		<LucideIcon Include="network;printer;tv;speaker;gamepad-2;lamp-desk;lightbulb;refrigerator;snowflake" />
+		<LucideIcon Include="washing-machine;coffee;microwave;heater;fan;fish;wrench;plug" />
+		<LucideIcon Include="power;power-off;history;circle-check;circle-arrow-up;copy;check;lock;ellipsis" />
+		<LucideIcon Include="chevron-left;user;user-cog;user-shield;key-round;trash-2;triangle-alert;eye;pencil" />
+		<TablerIcon Include="access-point;desk" />
+
+		<IconFile Include="@(LucideIcon->'$(NodeModules)lucide-static/icons/%(Identity).svg')" />
+		<IconFile Include="@(TablerIcon->'$(NodeModules)@tabler/icons/icons/outline/%(Identity).svg')" />
+		<EmbeddedResource Include="@(IconFile)" Link="Icons/%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<Target Name="CheckFrontendLibraries" BeforeTargets="BeforeBuild" Condition="!Exists('$(NodeModules)')">
+		<Error Text="The frontend libraries are missing. Run 'pnpm install' in the root of the repository." />
+	</Target>
 
 </Project>

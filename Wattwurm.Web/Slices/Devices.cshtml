@@ -1,0 +1,8 @@
+@implements IUsesLayout<Wattwurm.Web.Slices.LayoutSlice, LayoutModel>
+<div class="intro">
+	<h1>Devices</h1>
+</div>
+<p class="card empty">@WebAssets.Icon("plug") No devices yet</p>
+@functions {
+	public LayoutModel LayoutModel => new("Devices");
+}

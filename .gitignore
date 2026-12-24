@@ -63,3 +63,6 @@ nunit-*.xml
 
 # config file
 config.yml
+
+# frontend libraries
+node_modules/

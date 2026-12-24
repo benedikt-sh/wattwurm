@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Wattwurm.Web;
 
 namespace Wattwurm.Server;
 
@@ -12,6 +13,7 @@ public class Program
 
 		WebApplication app = builder.Build();
 		app.MapHealthChecks("/health");
+		app.MapWeb();
 		app.Run();
 	}
 }
