@@ -1,3 +1,6 @@
+using System.Security.Claims;
+
 namespace Wattwurm.Web;
 
-public record LayoutModel(string Title);
+// Pages without a user have no header.
+public record LayoutModel(string Title, ClaimsPrincipal? User);

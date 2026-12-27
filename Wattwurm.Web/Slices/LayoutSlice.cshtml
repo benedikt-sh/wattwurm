@@ -12,12 +12,16 @@
 	<script src="@WebAssets.Url("htmx.min.js")" defer></script>
 </head>
 <body>
-	<header class="header">
-		<nav class="page">
-			<a class="brand" href="/">@WebAssets.Logo wattwurm</a>
-			<a class="tab" href="/" aria-current="page">Devices</a>
-		</nav>
-	</header>
+	@if (Model.User is not null)
+	{
+		<header class="header">
+			<nav class="page">
+				<a class="brand" href="/">@WebAssets.Logo wattwurm</a>
+				<a class="tab" href="/" aria-current="page">Devices</a>
+				@(await RenderPartialAsync(Wattwurm.Web.Slices.AccountMenu.Create(Model.User)))
+			</nav>
+		</header>
+	}
 	<main class="page">
 		@await RenderBodyAsync()
 	</main>

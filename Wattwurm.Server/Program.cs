@@ -73,6 +73,7 @@ public class Program
 		builder.WebHost.ConfigureKestrel(options => options.Listen(config.ListenAddress));
 		builder.Services.AddCore(config);
 		builder.Services.AddHealthChecks();
+		builder.Services.AddWeb();
 
 		await using WebApplication app = builder.Build();
 		app.MapHealthChecks("/health");

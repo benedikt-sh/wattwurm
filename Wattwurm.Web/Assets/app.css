@@ -92,6 +92,23 @@ button.primary:hover:enabled {
 	background: color-mix(in srgb, var(--button-primary), var(--background) 15%);
 }
 
+label {
+	display: grid;
+	gap: 5px;
+}
+
+input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--border-strong);
+	border-radius: 7px;
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+}
+
 :focus-visible {
 	outline: 2px solid var(--text);
 	outline-offset: 2px;
@@ -165,6 +182,129 @@ button.primary:hover:enabled {
 .header .tab[aria-current] {
 	border-color: #fff;
 	color: #fff;
+}
+
+.account {
+	display: flex;
+	align-items: center;
+	align-self: center;
+	gap: 8px;
+	min-width: 0;
+	margin-left: auto;
+	padding: 0 10px;
+	background: none;
+}
+
+.account:hover {
+	background: rgb(255 255 255 / 14%);
+}
+
+.menu {
+	position: absolute;
+	inset: 52px calc(max(0px, (100% - 1200px) / 2) + clamp(12px, 3vw, 32px)) auto auto;
+	box-sizing: border-box;
+	width: 220px;
+	margin: 0;
+	padding: 6px;
+	border: 1px solid var(--border-strong);
+	border-radius: 9px;
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: 0 8px 20px rgb(16 22 25 / 22%);
+}
+
+.menu button {
+	width: 100%;
+	padding: 0 12px;
+	background: none;
+	font-weight: 400;
+	text-align: left;
+}
+
+.menu button:hover {
+	background: var(--button);
+}
+
+.header .menu :focus-visible {
+	outline-color: var(--text);
+}
+
+.sign-in {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 16px;
+	box-sizing: border-box;
+	max-width: 340px;
+	min-height: 100vh;
+	margin: 0 auto;
+	padding: 32px 0;
+}
+
+.sign-in .logo {
+	align-self: center;
+	width: 132px;
+	height: 132px;
+}
+
+.sign-in h1 {
+	margin: 4px 0 6px;
+	text-align: center;
+}
+
+.sign-in .primary {
+	min-height: 44px;
+}
+
+.sign-in .hint {
+	color: var(--text-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+.password {
+	position: relative;
+}
+
+.password input {
+	padding-right: 48px;
+}
+
+.password button {
+	position: absolute;
+	right: 2px;
+	bottom: 2px;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	padding: 0;
+	background: none;
+	color: var(--text-muted);
+}
+
+.error {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text-error);
+}
+
+/* The worm hides in the socket while the password is typed */
+.worm {
+	transition: transform 0.46s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.sign-in:has([name="password"]:focus) .worm {
+	transform: translateY(86px);
+	transition: transform 0.24s ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.worm,
+	.sign-in:has([name="password"]:focus) .worm {
+		transform: none;
+		transition: none;
+	}
 }
 
 .intro {
