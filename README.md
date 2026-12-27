@@ -20,6 +20,12 @@ Needs the .NET SDK from `global.json`, Node.js and pnpm.
 pnpm install
 ```
 
+Copy the example config and replace the placeholders. The app reads `config.yml` from the working directory, `--config <path>` selects another file.
+
+```bash
+cp config.example.yml config.yml
+```
+
 ```bash
 dotnet run --project Wattwurm.Server
 ```

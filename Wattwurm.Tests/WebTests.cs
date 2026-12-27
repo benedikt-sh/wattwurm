@@ -5,14 +5,13 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Wattwurm.Server;
 using Wattwurm.Web;
 using Xunit;
 
 namespace Wattwurm.Tests;
 
-public partial class WebTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public partial class WebTests(AppFactory factory)
+	: IClassFixture<AppFactory>
 {
 	[Fact]
 	public async Task GetRoot_ReturnsDevicesPage()

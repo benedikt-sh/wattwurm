@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Wattwurm.Server;
 using Xunit;
 
 namespace Wattwurm.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class HealthTests(AppFactory factory)
+	: IClassFixture<AppFactory>
 {
 	[Fact]
 	public async Task GetHealth_ReturnsOk()
