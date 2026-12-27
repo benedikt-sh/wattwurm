@@ -13,4 +13,20 @@ public interface IDeviceQueries
 	///		Reads the encrypted passwords of all devices that have one.
 	/// </summary>
 	Task<List<EncryptedPasswordViewModel>> ReadEncryptedPasswordsAsync();
+
+	/// <summary>
+	///		Reads all devices that were neither added nor ignored yet, the oldest first.
+	/// </summary>
+	Task<List<NewDeviceViewModel>> ReadNewAsync();
+
+	/// <summary>
+	///		Reads one of the new devices.
+	/// </summary>
+	/// <returns>The matching <see cref="NewDeviceViewModel"/>, or <c>null</c> if there is none.</returns>
+	Task<NewDeviceViewModel?> FindNewAsync(string macAddress);
+
+	/// <summary>
+	///		Reads all added devices, sorted by name and number.
+	/// </summary>
+	Task<List<DeviceViewModel>> ReadAddedAsync();
 }

@@ -22,4 +22,46 @@ public class DeviceQueries(IDbConnection dbConnection)
 			"""
 		)).ToList();
 	}
+
+	/// <inheritdoc />
+	public async Task<List<NewDeviceViewModel>> ReadNewAsync()
+	{
+		return (await dbConnection.QueryAsync<NewDeviceViewModel>(
+			"""
+			SELECT "MacAddress", "IpAddress", "Model", "NeedsPassword"
+			FROM devices
+			WHERE "Status" = 'new'
+			ORDER BY "Id"
+			"""
+		)).ToList();
+	}
+
+	/// <inheritdoc />
+	public async Task<NewDeviceViewModel?> FindNewAsync(string macAddress)
+	{
+		return await dbConnection.QuerySingleOrDefaultAsync<NewDeviceViewModel>(
+			"""
+			SELECT "MacAddress", "IpAddress", "Model", "NeedsPassword"
+			FROM devices
+			WHERE "MacAddress" = @macAddress AND "Status" = 'new'
+			""",
+			new
+			{
+				macAddress
+			}
+		);
+	}
+
+	/// <inheritdoc />
+	public async Task<List<DeviceViewModel>> ReadAddedAsync()
+	{
+		return (await dbConnection.QueryAsync<DeviceViewModel>(
+			"""
+			SELECT "Name", "Icon", "Number"
+			FROM devices
+			WHERE "Status" = 'added'
+			ORDER BY lower("Name"), "Number"
+			"""
+		)).ToList();
+	}
 }
