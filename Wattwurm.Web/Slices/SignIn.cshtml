@@ -11,24 +11,10 @@
 		Username
 		<input name="name" value="@Model.Name" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
 	</label>
-	<div class="password">
-		<label>
-			Password
-			<input name="password" type="password" autocomplete="current-password" required>
-		</label>
-		<button type="button" aria-label="Show password" title="Show password" onclick="togglePassword(this)">@WebAssets.Icon("eye")</button>
-	</div>
+	@(await RenderPartialAsync(Wattwurm.Web.Slices.PasswordField.Create(new PasswordFieldModel("Password", "current-password"))))
 	<button class="primary">Sign in</button>
 	<p class="hint">Forgot your password? An admin can set a new one.</p>
 </form>
-<script>
-	function togglePassword(button) {
-		const input = button.form.elements.password;
-		const isHidden = input.type === "password";
-		input.type = isHidden ? "text" : "password";
-		button.title = button.ariaLabel = isHidden ? "Hide password" : "Show password";
-	}
-</script>
 @functions {
 	public LayoutModel LayoutModel => new("Sign in", User: null);
 }

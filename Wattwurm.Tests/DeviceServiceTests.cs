@@ -71,6 +71,16 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 	}
 
 	[Fact]
+	public async Task AddAsync_PasswordSetAfterDiscovery_IsAskedForNextTime()
+	{
+		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
+		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", false);
+
+		Assert.Equal(AddDeviceResult.PasswordMissing, await Devices.AddAsync(MacAddress, Details, null));
+		Assert.True((await Queries.FindNewAsync(MacAddress))?.NeedsPassword);
+	}
+
+	[Fact]
 	public async Task AddAsync_AddressOfAnotherDevice_IsUnreachable()
 	{
 		await using FakeShelly shelly = await FakeShelly.StartAsync("AABBCCDDEE00", Password);

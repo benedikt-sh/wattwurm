@@ -33,6 +33,9 @@ public class DeviceService(
 			case PasswordCheck.Unreachable:
 				return AddDeviceResult.Unreachable;
 			case PasswordCheck.Missing:
+				// The password can be newer than the last discovery.
+				await deviceCommands.SaveDiscoveredAsync(macAddress, device.IpAddress, device.Model, needsPassword: true);
+
 				return AddDeviceResult.PasswordMissing;
 			case PasswordCheck.Rejected:
 				return AddDeviceResult.PasswordRejected;

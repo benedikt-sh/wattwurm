@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using RazorSlices;
 using Wattwurm.Web.Authentication;
+using Wattwurm.Web.Devices;
 
 namespace Wattwurm.Web;
 
@@ -33,7 +33,7 @@ public static class WebSetup
 		app.UseAuthorization();
 
 		app.MapSignIn();
-		app.MapGet("/", () => Results.RazorSlice<Slices.Devices>());
+		app.MapDevices();
 	}
 
 	// ASP.NET Core only checks endpoints with form parameters on its own.

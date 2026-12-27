@@ -10,6 +10,7 @@
 	<link rel="stylesheet" href="@WebAssets.Url("app.css")">
 	@(await RenderPartialAsync(Wattwurm.Web.Slices.FontFaces.Create()))
 	<script src="@WebAssets.Url("htmx.min.js")" defer></script>
+	<script src="@WebAssets.Url("app.js")" defer></script>
 </head>
 <body>
 	@if (Model.User is not null)
