@@ -25,6 +25,15 @@ document.addEventListener("htmx:after:swap", () => {
 	document.querySelector("#dialog > dialog:not([open])")?.showModal();
 });
 
+// Closing stops a running request. Without the element, a late answer cannot open the dialog again. The event does not
+// bubble, so it has to be captured.
+document.addEventListener("close", (event) => {
+	if (event.target.matches("#dialog > dialog")) {
+		event.target.querySelector("form").dispatchEvent(new Event("htmx:abort"));
+		event.target.remove();
+	}
+}, true);
+
 async function copy(button) {
 	try {
 		await navigator.clipboard.writeText(button.dataset.copy);

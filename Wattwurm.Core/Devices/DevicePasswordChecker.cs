@@ -1,6 +1,8 @@
 using System;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using ShellyRpc;
 using ShellyRpc.Components;
@@ -13,7 +15,11 @@ public class DevicePasswordChecker
 	// Higher than the default of one second, because the user waits for exactly this answer.
 	private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
 
-	public async Task<PasswordCheck> CheckAsync(string ipAddress, string macAddress, string? password)
+	public async Task<PasswordCheck> CheckAsync(
+		string ipAddress,
+		string macAddress,
+		string? password,
+		CancellationToken cancellationToken)
 	{
 		// A factory shares its credentials between all clients. With its own one, a wrong password stays in here.
 		using ShellyClientFactory factory = new();
@@ -26,7 +32,7 @@ public class DevicePasswordChecker
 
 		try
 		{
-			DeviceInfo info = await device.Shelly.GetDeviceInfoAsync();
+			DeviceInfo info = await device.Shelly.GetDeviceInfoAsync(cancellationToken: cancellationToken);
 			if (!string.Equals(info.Mac, macAddress, StringComparison.OrdinalIgnoreCase))
 			{
 				// The address belongs to another device by now.
@@ -44,7 +50,7 @@ public class DevicePasswordChecker
 			}
 
 			// Unlike the device info, this needs the password.
-			await device.Sys.GetSysStatusAsync();
+			await device.Sys.GetSysStatusAsync(cancellationToken);
 
 			return PasswordCheck.Accepted;
 		}
@@ -52,9 +58,14 @@ public class DevicePasswordChecker
 		{
 			return PasswordCheck.Rejected;
 		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			return PasswordCheck.Unreachable;
+		}
+		// The last two mean that something else than a Shelly device answers.
 		catch (Exception exception) when (exception
 			is HttpRequestException
-			or OperationCanceledException
+			or JsonException
 			or DeserializationException)
 		{
 			return PasswordCheck.Unreachable;

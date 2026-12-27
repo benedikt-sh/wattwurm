@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Wattwurm.Core.Devices;
 using Wattwurm.Core.Persistence.Commands;
@@ -36,7 +38,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", true);
 
-		AddDeviceResult result = await Devices.AddAsync(MacAddress, Details with { Name = " Prod server " }, Password);
+		AddDeviceResult result = await AddAsync(Details with { Name = " Prod server " }, Password);
 
 		Assert.Equal(AddDeviceResult.Added, result);
 		Assert.Empty(await Queries.ReadNewAsync());
@@ -55,7 +57,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", true);
 
-		Assert.Equal(expected, await Devices.AddAsync(MacAddress, Details, password));
+		Assert.Equal(expected, await AddAsync(Details, password));
 		Assert.Single(await Queries.ReadNewAsync());
 		Assert.Empty(await _database.Get<DevicePasswordService>().ReadAllAsync());
 	}
@@ -66,7 +68,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, password: null);
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", false);
 
-		Assert.Equal(AddDeviceResult.Added, await Devices.AddAsync(MacAddress, Details, "not needed"));
+		Assert.Equal(AddDeviceResult.Added, await AddAsync(Details, "not needed"));
 		Assert.Empty(await _database.Get<DevicePasswordService>().ReadAllAsync());
 	}
 
@@ -76,7 +78,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", false);
 
-		Assert.Equal(AddDeviceResult.PasswordMissing, await Devices.AddAsync(MacAddress, Details, null));
+		Assert.Equal(AddDeviceResult.PasswordMissing, await AddAsync(Details, null));
 		Assert.True((await Queries.FindNewAsync(MacAddress))?.NeedsPassword);
 	}
 
@@ -86,7 +88,30 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await using FakeShelly shelly = await FakeShelly.StartAsync("AABBCCDDEE00", Password);
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", true);
 
-		Assert.Equal(AddDeviceResult.Unreachable, await Devices.AddAsync(MacAddress, Details, Password));
+		Assert.Equal(AddDeviceResult.Unreachable, await AddAsync(Details, Password));
+	}
+
+	[Fact]
+	public async Task AddAsync_SomethingElseAnswers_IsUnreachable()
+	{
+		await using FakeShelly router = await FakeShelly.StartOtherDeviceAsync();
+		await Commands.SaveDiscoveredAsync(MacAddress, router.Address, "Plug S Gen3", true);
+
+		Assert.Equal(AddDeviceResult.Unreachable, await AddAsync(Details, Password));
+	}
+
+	[Fact]
+	public async Task AddAsync_CancelledDuringTheCheck_StoresNothing()
+	{
+		using CancellationTokenSource source = new();
+		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
+		shelly.OnStatusRequest = source.CancelAsync;
+		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", true);
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(
+			() => Devices.AddAsync(MacAddress, Details, Password, source.Token));
+
+		Assert.Single(await Queries.ReadNewAsync());
 	}
 
 	[Theory]
@@ -96,7 +121,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 	{
 		await Commands.SaveDiscoveredAsync(MacAddress, address, "Plug S Gen3", true);
 
-		Assert.Equal(AddDeviceResult.Unreachable, await Devices.AddAsync(MacAddress, Details, Password));
+		Assert.Equal(AddDeviceResult.Unreachable, await AddAsync(Details, Password));
 	}
 
 	[Theory]
@@ -109,7 +134,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await Commands.SaveDiscoveredAsync(MacAddress, "127.0.0.1:1", "Plug S Gen3", true);
 		DeviceDetails details = new(name, "plug", number);
 
-		Assert.Equal(AddDeviceResult.InvalidDetails, await Devices.AddAsync(MacAddress, details, Password));
+		Assert.Equal(AddDeviceResult.InvalidDetails, await AddAsync(details, Password));
 	}
 
 	[Fact]
@@ -121,11 +146,16 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 		await Commands.SaveDiscoveredAsync(MacAddress, "127.0.0.1:2", "Plug S Gen3", true);
 
 		Assert.Empty(await Queries.ReadNewAsync());
-		Assert.Equal(AddDeviceResult.NotNew, await Devices.AddAsync(MacAddress, Details, Password));
+		Assert.Equal(AddDeviceResult.NotNew, await AddAsync(Details, Password));
 	}
 
 	public async ValueTask DisposeAsync()
 	{
 		await _database.DisposeAsync();
+	}
+
+	private Task<AddDeviceResult> AddAsync(DeviceDetails details, string? password)
+	{
+		return Devices.AddAsync(MacAddress, details, password, TestContext.Current.CancellationToken);
 	}
 }

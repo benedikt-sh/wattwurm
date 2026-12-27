@@ -69,7 +69,7 @@ internal static class DeviceEndpoints
 		}
 
 		DeviceDetails details = new(name ?? "", DeviceIcons.Exists(icon) ? icon! : DeviceIcons.Default, parsedNumber);
-		AddDeviceResult result = await devices.AddAsync(macAddress, details, password);
+		AddDeviceResult result = await devices.AddAsync(macAddress, details, password, context.RequestAborted);
 
 		return result is AddDeviceResult.Added or AddDeviceResult.NotNew ? RefreshPage(context) : ShowError(result);
 	}

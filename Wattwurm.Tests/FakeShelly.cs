@@ -27,6 +27,9 @@ public sealed partial class FakeShelly
 		_password = password;
 	}
 
+	// Runs before the device answers a request that needs the password.
+	public Func<Task>? OnStatusRequest { get; set; }
+
 	public string Address => new Uri(_app.Urls.Single()).Authority;
 
 	public static async Task<FakeShelly> StartAsync(string macAddress, string? password)
@@ -39,10 +42,23 @@ public sealed partial class FakeShelly
 		shelly._app.MapGet(
 			"/rpc/Shelly.GetDeviceInfo",
 			() => Results.Text($$"""{"mac":"{{macAddress}}","auth_en":{{isProtected}}}""", "application/json"));
-		shelly._app.MapGet("/rpc/Sys.GetStatus", shelly.GetStatus);
+		shelly._app.MapGet("/rpc/Sys.GetStatus", (Delegate)shelly.GetStatusAsync);
 		await shelly._app.StartAsync();
 
 		return shelly;
+	}
+
+	// Another kind of device, that answers every request with its web page.
+	public static async Task<FakeShelly> StartOtherDeviceAsync()
+	{
+		WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+		builder.Logging.ClearProviders();
+		builder.WebHost.UseUrls("http://127.0.0.1:0");
+		FakeShelly device = new(builder.Build(), password: null);
+		device._app.MapFallback(() => Results.Text("<!DOCTYPE html><title>Router</title>", "text/html"));
+		await device._app.StartAsync();
+
+		return device;
 	}
 
 	public async ValueTask DisposeAsync()
@@ -50,8 +66,13 @@ public sealed partial class FakeShelly
 		await _app.DisposeAsync();
 	}
 
-	private IResult GetStatus(HttpContext context)
+	private async Task<IResult> GetStatusAsync(HttpContext context)
 	{
+		if (OnStatusRequest is not null)
+		{
+			await OnStatusRequest();
+		}
+
 		string authorization = context.Request.Headers.Authorization.ToString();
 		if (_password is not null && !IsAuthorized(authorization))
 		{

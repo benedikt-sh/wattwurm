@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using Wattwurm.Core.Persistence.Commands;
 using Wattwurm.Core.Persistence.Queries;
@@ -11,8 +12,12 @@ public class DeviceService(
 	DevicePasswordChecker passwordChecker,
 	DevicePasswordCipher passwordCipher)
 {
-	// The password is only stored after the device has accepted it.
-	public async Task<AddDeviceResult> AddAsync(string macAddress, DeviceDetails details, string? password)
+	// The password is only stored after the device has accepted it. Cancelling stores nothing.
+	public async Task<AddDeviceResult> AddAsync(
+		string macAddress,
+		DeviceDetails details,
+		string? password,
+		CancellationToken cancellationToken = default)
 	{
 		if (!details.IsValid)
 		{
@@ -27,14 +32,20 @@ public class DeviceService(
 
 		PasswordCheck check = device.IpAddress is null
 			? PasswordCheck.Unreachable
-			: await passwordChecker.CheckAsync(device.IpAddress, macAddress, password);
+			: await passwordChecker.CheckAsync(device.IpAddress, macAddress, password, cancellationToken);
+		cancellationToken.ThrowIfCancellationRequested();
+
 		switch (check)
 		{
 			case PasswordCheck.Unreachable:
 				return AddDeviceResult.Unreachable;
 			case PasswordCheck.Missing:
 				// The password can be newer than the last discovery.
-				await deviceCommands.SaveDiscoveredAsync(macAddress, device.IpAddress, device.Model, needsPassword: true);
+				await deviceCommands.SaveDiscoveredAsync(
+					macAddress,
+					device.IpAddress,
+					device.Model,
+					needsPassword: true);
 
 				return AddDeviceResult.PasswordMissing;
 			case PasswordCheck.Rejected:
