@@ -196,6 +196,23 @@ public class SignInTests(AppFactory factory)
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 	}
 
+	[Fact]
+	public async Task SignIn_WithSession_EndsTheReplacedSession()
+	{
+		await factory.CreateUserAsync();
+		string replacedCookie = await SignInAndGetCookieAsync();
+		using HttpClient client = factory.CreateClient(NoRedirects);
+		client.DefaultRequestHeaders.Add("Cookie", replacedCookie);
+
+		using HttpResponseMessage response =
+			await AppFactory.SignInAsync(client, AppFactory.UserName, AppFactory.Password);
+
+		using HttpClient clientWithReplacedCookie = factory.CreateClient(NoRedirects);
+		clientWithReplacedCookie.DefaultRequestHeaders.Add("Cookie", replacedCookie);
+		Assert.Equal("/", response.Headers.Location?.OriginalString);
+		await AssertRedirectsAsync(clientWithReplacedCookie, "/", "/sign-in");
+	}
+
 	private static async Task AssertRedirectsAsync(HttpClient client, string url, string expectedLocation)
 	{
 		using HttpResponseMessage response = await client.GetAsync(url, CancellationToken);

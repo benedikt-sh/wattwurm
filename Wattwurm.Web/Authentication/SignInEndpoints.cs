@@ -43,6 +43,12 @@ internal static class SignInEndpoints
 			return CreatePage(new SignInModel(name, HasFailed: true));
 		}
 
+		// The new cookie replaces the old one, so its session can no longer be used or signed out.
+		if (SessionCookie.Read(context) is { } replacedToken)
+		{
+			await sessions.DeleteAsync(replacedToken);
+		}
+
 		SessionCookie.Write(context, await sessions.CreateAsync(userId.Value));
 
 		return Results.Redirect(StartPath);
