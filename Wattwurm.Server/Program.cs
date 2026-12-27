@@ -76,7 +76,7 @@ public class Program
 		builder.Services.AddWeb();
 
 		await using WebApplication app = builder.Build();
-		app.MapHealthChecks("/health");
+		app.MapHealthChecks("/health").AllowAnonymous();
 		app.MapWeb();
 
 		foreach (string migration in await app.Services.GetRequiredService<Migrator>().RunAsync())

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,11 +16,15 @@ public static class WebSetup
 			options.DefaultScheme = SessionAuthenticationHandler.Scheme;
 			options.AddScheme<SessionAuthenticationHandler>(SessionAuthenticationHandler.Scheme, displayName: null);
 		});
-		services.AddAuthorization();
+		services.AddAuthorization(options =>
+		{
+			options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+		});
 	}
 
 	public static void MapWeb(this WebApplication app)
 	{
+		// Everything after the static files needs a session, unless the endpoint allows anonymous access.
 		app.UseStaticFiles(WebAssets.CreateStaticFileOptions());
 		app.UseAuthentication();
 		app.UseAuthorization();
