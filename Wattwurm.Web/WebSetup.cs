@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -26,10 +28,26 @@ public static class WebSetup
 	{
 		// Everything after the static files needs a session, unless the endpoint allows anonymous access.
 		app.UseStaticFiles(WebAssets.CreateStaticFileOptions());
+		app.Use(RejectCrossOriginRequestsAsync);
 		app.UseAuthentication();
 		app.UseAuthorization();
 
 		app.MapSignIn();
 		app.MapGet("/", () => Results.RazorSlice<Slices.Devices>());
+	}
+
+	// ASP.NET Core only checks endpoints with form parameters on its own.
+	private static async Task RejectCrossOriginRequestsAsync(HttpContext context, RequestDelegate next)
+	{
+		ICsrfProtection protection = context.RequestServices.GetRequiredService<ICsrfProtection>();
+		CsrfProtectionResult result = await protection.ValidateAsync(context);
+		if (!result.IsAllowed)
+		{
+			context.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+			return;
+		}
+
+		await next(context);
 	}
 }

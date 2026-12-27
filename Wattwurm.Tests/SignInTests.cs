@@ -182,6 +182,20 @@ public class SignInTests(AppFactory factory)
 		await AssertRedirectsAsync(client, "/", "/sign-in");
 	}
 
+	[Theory]
+	[InlineData("/sign-in", "Sec-Fetch-Site", "cross-site")]
+	[InlineData("/sign-out", "Sec-Fetch-Site", "cross-site")]
+	[InlineData("/sign-out", "Origin", "http://example.com")]
+	public async Task Post_FromOtherOrigin_IsRejected(string url, string header, string value)
+	{
+		using HttpClient client = await factory.CreateSignedInClientAsync();
+		client.DefaultRequestHeaders.Add(header, value);
+
+		using HttpResponseMessage response = await client.PostAsync(url, null, CancellationToken);
+
+		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+	}
+
 	private static async Task AssertRedirectsAsync(HttpClient client, string url, string expectedLocation)
 	{
 		using HttpResponseMessage response = await client.GetAsync(url, CancellationToken);
