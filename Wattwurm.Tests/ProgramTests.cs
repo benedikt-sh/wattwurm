@@ -26,4 +26,12 @@ public class ProgramTests
 
 		Assert.Equal(1, exitCode);
 	}
+
+	[Fact]
+	public async Task Main_UnknownCommand_ReturnsError()
+	{
+		int exitCode = await Program.Main(["create-user"]);
+
+		Assert.Equal(1, exitCode);
+	}
 }

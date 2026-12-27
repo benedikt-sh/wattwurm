@@ -9,6 +9,7 @@ using Wattwurm.Core;
 using Wattwurm.Core.Configuration;
 using Wattwurm.Core.Persistence;
 using Wattwurm.Core.Persistence.Migrations;
+using Wattwurm.Server.Commands;
 using Wattwurm.Web;
 
 namespace Wattwurm.Server;
@@ -17,9 +18,22 @@ public class Program
 {
 	public static async Task<int> Main(string[] arguments)
 	{
+		string? command = arguments is [{ } first, ..] && !first.StartsWith('-') ? first : null;
+		if (command is not (null or CreateAdminCommand.Name))
+		{
+			await Console.Error.WriteLineAsync($"Unknown command {command}, the only one is {CreateAdminCommand.Name}");
+
+			return 1;
+		}
+
 		try
 		{
 			AppConfig config = ConfigFile.Read(GetConfigPath(arguments));
+			if (command == CreateAdminCommand.Name)
+			{
+				return await CreateAdminAsync(config);
+			}
+
 			await RunServerAsync(arguments, config);
 
 			return 0;
@@ -37,6 +51,20 @@ public class Program
 		IConfiguration options = new ConfigurationBuilder().AddCommandLine(arguments).Build();
 
 		return options["config"] ?? "config.yml";
+	}
+
+	private static async Task<int> CreateAdminAsync(AppConfig config)
+	{
+		ServiceCollection services = new();
+		services.AddCore(config);
+		services.AddSingleton<IPrompt, ConsolePrompt>();
+		services.AddScoped<CreateAdminCommand>();
+
+		await using ServiceProvider provider = services.BuildServiceProvider();
+		await provider.GetRequiredService<Migrator>().RunAsync();
+		await using AsyncServiceScope scope = provider.CreateAsyncScope();
+
+		return await scope.ServiceProvider.GetRequiredService<CreateAdminCommand>().RunAsync();
 	}
 
 	private static async Task RunServerAsync(string[] arguments, AppConfig config)
