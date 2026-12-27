@@ -4,10 +4,10 @@ using Wattwurm.Server;
 
 namespace Wattwurm.Tests;
 
-public class AppFactory
+public class AppFactory(PostgresFixture postgres)
 	: WebApplicationFactory<Program>
 {
-	private readonly TestConfig _config = new();
+	private readonly TestConfig _config = new(TestConfig.CreateContent(postgres.CreateDatabase()));
 
 	protected override void ConfigureWebHost(IWebHostBuilder builder)
 	{

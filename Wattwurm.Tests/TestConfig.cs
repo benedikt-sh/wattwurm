@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Wattwurm.Core.Configuration;
 
 namespace Wattwurm.Tests;
 
@@ -30,6 +31,16 @@ public sealed class TestConfig
 	}
 
 	public string Path { get; } = System.IO.Path.GetTempFileName();
+
+	public static string CreateContent(DatabaseConfig database)
+	{
+		return Content
+			.Replace("host: localhost", $"host: {database.Host}")
+			.Replace("port: 5432", $"port: {database.Port}")
+			.Replace("name: wattwurm", $"name: {database.Name}")
+			.Replace("user: wattwurm", $"user: {database.User}")
+			.Replace("password: secret", $"password: {database.Password}");
+	}
 
 	public void Dispose()
 	{
