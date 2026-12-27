@@ -118,6 +118,16 @@ public class ConfigFileTests
 		Assert.StartsWith(path, exception.Message);
 	}
 
+	[Fact]
+	public void Read_ExampleFile_OnlyNeedsAnEncryptionKey()
+	{
+		string example = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "config.example.yml"));
+
+		Assert.EndsWith(": encryption_key has to be 32 bytes, Base64 encoded", ReadError(example));
+
+		Read(example.Replace("<32 bytes, Base64 encoded>", "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="));
+	}
+
 	private static AppConfig Read(string content)
 	{
 		using TestConfig file = new(content);
