@@ -38,6 +38,12 @@ Copy the example config and replace the placeholders. The app reads `config.yml`
 cp config.example.yml config.yml
 ```
 
+Create the first admin. There is no setup page, further admins can be created the same way.
+
+```bash
+dotnet run --project Wattwurm.Server -- create-admin
+```
+
 ```bash
 dotnet run --project Wattwurm.Server
 ```
