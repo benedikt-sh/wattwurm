@@ -25,10 +25,38 @@ document.addEventListener("htmx:after:swap", () => {
 	document.querySelector("#dialog > dialog:not([open])")?.showModal();
 });
 
+const failure = document.getElementById("failure");
+
+document.addEventListener("htmx:after:request", () => failure.hidePopover());
+
+document.addEventListener("htmx:error", () => showFailure("Something went wrong. Try again."));
+
+document.addEventListener("htmx:response:error", (event) => {
+	const context = event.detail.ctx;
+
+	// 401 leads to the sign-in page. The answer to 422 is a message for the form.
+	if ([401, 422].includes(context.response.status)) {
+		return;
+	}
+
+	context.swap = "none";
+	showFailure(context.response.status === 403
+		? "You are not allowed to do this."
+		: "Something went wrong. Try again.");
+});
+
+function showFailure(message) {
+	// Everything outside of an open dialog is blocked, the message could not be closed there.
+	(document.querySelector("dialog[open]") ?? document.body).append(failure);
+	failure.querySelector("span").textContent = message;
+	failure.showPopover();
+}
+
 // Closing stops a running request. Without the element, a late answer cannot open the dialog again. The event does not
 // bubble, so it has to be captured.
 document.addEventListener("close", (event) => {
 	if (event.target.matches("#dialog > dialog")) {
+		document.body.append(failure);
 		event.target.querySelector("form").dispatchEvent(new Event("htmx:abort"));
 		event.target.remove();
 	}

@@ -324,6 +324,37 @@ button.quiet:not(:hover) {
 	background: none;
 }
 
+.failure {
+	position: fixed;
+	inset: auto 0 16px;
+	box-sizing: border-box;
+	width: calc(100% - 28px);
+	max-width: 560px;
+	margin: 0 auto;
+	padding: 6px 6px 6px 16px;
+	border: 1px solid var(--text-error);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: 0 8px 20px rgb(16 22 25 / 22%);
+}
+
+.failure:popover-open {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.failure > .icon {
+	color: var(--text-error);
+}
+
+.failure button {
+	margin-left: auto;
+	padding: 0 9px;
+	color: var(--text-muted);
+}
+
 .actions {
 	display: flex;
 	flex-wrap: wrap;

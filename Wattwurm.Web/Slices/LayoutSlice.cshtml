@@ -26,5 +26,9 @@
 	<main class="page">
 		@await RenderBodyAsync()
 	</main>
+	<div class="failure" id="failure" popover="manual" role="alert">
+		@WebAssets.Icon("triangle-alert") <span></span>
+		<button type="button" class="quiet" popovertarget="failure" popovertargetaction="hide" aria-label="Close" title="Close">@WebAssets.Icon("x")</button>
+	</div>
 </body>
 </html>

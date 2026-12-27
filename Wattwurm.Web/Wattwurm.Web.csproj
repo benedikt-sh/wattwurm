@@ -40,7 +40,7 @@
 		<LucideIcon Include="network;printer;tv;speaker;gamepad-2;lamp-desk;lightbulb;refrigerator;snowflake" />
 		<LucideIcon Include="washing-machine;coffee;microwave;heater;fan;fish;wrench;plug" />
 		<LucideIcon Include="power;power-off;history;circle-check;circle-arrow-up;copy;check;lock;ellipsis" />
-		<LucideIcon Include="chevron-left;user;user-cog;user-shield;key-round;trash-2;triangle-alert;eye;pencil" />
+		<LucideIcon Include="chevron-left;user;user-cog;user-shield;key-round;trash-2;triangle-alert;eye;pencil;x" />
 		<TablerIcon Include="access-point;desk" />
 
 		<IconFile Include="@(LucideIcon->'$(NodeModules)lucide-static/icons/%(Identity).svg')" />
