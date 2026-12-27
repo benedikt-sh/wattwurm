@@ -3,6 +3,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Wattwurm.Core.Configuration;
 using Wattwurm.Core.Persistence.Commands;
 using Wattwurm.Core.Persistence.Queries;
 using Wattwurm.Core.Persistence.ViewModels;
@@ -10,7 +11,10 @@ using Wattwurm.Core.Persistence.ViewModels;
 namespace Wattwurm.Core.Users;
 
 // Sessions are read from the database on every request, so deleting a row signs the user out with the next one.
-public class SessionService(ISessionQueries sessionQueries, ISessionCommands sessionCommands)
+public class SessionService(
+	ISessionQueries sessionQueries,
+	ISessionCommands sessionCommands,
+	AppConfig config)
 {
 	private const int TokenLength = 32;
 
@@ -25,6 +29,7 @@ public class SessionService(ISessionQueries sessionQueries, ISessionCommands ses
 		string token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenLength));
 		await sessionCommands.DeleteExpiredAsync();
 		await sessionCommands.CreateAsync(ComputeHash(token), userId, DateTime.UtcNow + Lifetime);
+		await sessionCommands.DeleteExcessAsync(userId, config.MaxSessionsPerUser);
 
 		return token;
 	}

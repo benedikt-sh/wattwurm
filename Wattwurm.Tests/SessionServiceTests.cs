@@ -86,6 +86,27 @@ public sealed class SessionServiceTests(PostgresFixture postgres)
 	}
 
 	[Fact]
+	public async Task CreateAsync_TooManySessions_EndsTheLeastRecentlyUsed()
+	{
+		var users = _database.Get<UserService>();
+		await users.CreateAsync("berta", Password, UserRole.Viewer);
+		string otherUser = await Sessions.CreateAsync((await users.CheckPasswordAsync("berta", Password))!.Value);
+		string first = await Sessions.CreateAsync(_userId);
+		string second = await Sessions.CreateAsync(_userId);
+		await _database.ExecuteAsync("UPDATE sessions SET \"ExpiresAt\" = \"ExpiresAt\" - interval '2 days'");
+		await Sessions.FindAsync(first);
+
+		await Sessions.CreateAsync(_userId);
+		await Sessions.CreateAsync(_userId);
+		string fifth = await Sessions.CreateAsync(_userId);
+
+		Assert.Null(await Sessions.FindAsync(second));
+		Assert.NotNull(await Sessions.FindAsync(first));
+		Assert.NotNull(await Sessions.FindAsync(fifth));
+		Assert.NotNull(await Sessions.FindAsync(otherUser));
+	}
+
+	[Fact]
 	public async Task CreateAsync_StoresOnlyTheHashOfTheToken()
 	{
 		string token = await Sessions.CreateAsync(_userId);

@@ -11,6 +11,8 @@ public static class ConfigFile
 {
 	private const int EncryptionKeyLength = 32;
 
+	private const int DefaultMaxSessionsPerUser = 4;
+
 	private const int MinutesPerDay = 24 * 60;
 
 	public static AppConfig Read(string path)
@@ -21,6 +23,9 @@ public static class ConfigFile
 		{
 			ListenAddress = GetEndPoint(root, "listen_address"),
 			EncryptionKey = GetEncryptionKey(root, "encryption_key"),
+			MaxSessionsPerUser = root.HasValue("max_sessions_per_user")
+				? root.GetNumber("max_sessions_per_user", 1, 100)
+				: DefaultMaxSessionsPerUser,
 			Database = GetDatabase(root.GetSection("database")),
 			Discovery = GetDiscovery(root.GetSection("discovery"))
 		};

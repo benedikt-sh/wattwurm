@@ -52,6 +52,29 @@ public class SessionCommands(IDbConnection dbConnection)
 	}
 
 	/// <inheritdoc />
+	public async Task<int> DeleteExcessAsync(int userId, int maxSessions)
+	{
+		// The expiry date moves with each use, so the lowest one belongs to the least recently used session.
+		return await dbConnection.ExecuteAsync(
+			"""
+			DELETE FROM sessions
+			WHERE "TokenHash" IN (
+				SELECT "TokenHash"
+				FROM sessions
+				WHERE "UserId" = @userId
+				ORDER BY "ExpiresAt" DESC, "CreatedAt" DESC
+				OFFSET @maxSessions
+			)
+			""",
+			new
+			{
+				userId,
+				maxSessions
+			}
+		);
+	}
+
+	/// <inheritdoc />
 	public async Task<int> DeleteExpiredAsync()
 	{
 		return await dbConnection.ExecuteAsync("""DELETE FROM sessions WHERE "ExpiresAt" <= now()""");

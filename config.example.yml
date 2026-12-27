@@ -1,4 +1,4 @@
-# Copy this file to config.yml and replace the placeholders. All settings are required.
+# Copy this file to config.yml and replace the placeholders. All settings are required, unless noted.
 # Put values with special characters in single quotes.
 
 # IP address and port of the web interface. IPv6 addresses need quotes: '[::]:5000'
@@ -6,6 +6,10 @@ listen_address: 0.0.0.0:5000
 
 # Encrypts the stored device passwords. Create a key with: openssl rand -base64 32
 encryption_key: <32 bytes, Base64 encoded>
+
+# How often a user can be signed in at the same time, 1 to 100. The least recently used session ends first.
+# Optional, the default is 4
+max_sessions_per_user: 4
 
 # Postgres
 database:

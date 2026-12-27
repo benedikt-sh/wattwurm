@@ -27,6 +27,12 @@ public interface ISessionCommands
 	Task<int> DeleteAsync(byte[] tokenHash);
 
 	/// <summary>
+	///		Deletes the least recently used sessions of a user, so that only the given number is left.
+	/// </summary>
+	/// <returns>The number of deleted sessions.</returns>
+	Task<int> DeleteExcessAsync(int userId, int maxSessions);
+
+	/// <summary>
 	///		Deletes all expired sessions.
 	/// </summary>
 	/// <returns>The number of deleted sessions.</returns>

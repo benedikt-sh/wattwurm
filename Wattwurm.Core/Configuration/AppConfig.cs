@@ -8,6 +8,8 @@ public class AppConfig
 
 	public required byte[] EncryptionKey { get; init; }
 
+	public required int MaxSessionsPerUser { get; init; }
+
 	public required DatabaseConfig Database { get; init; }
 
 	public required DiscoveryConfig Discovery { get; init; }

@@ -64,14 +64,20 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		return new ConfigException($"{filePath}: {prefix}{name} {problem}");
 	}
 
+	public bool HasValue(string name)
+	{
+		return FindNode(name) is not null;
+	}
+
 	private YamlNode GetNode(string name)
 	{
-		bool exists = node.Children.TryGetValue(new YamlScalarNode(name), out YamlNode? value);
-		if (!exists || value is null or YamlScalarNode { Value: null or "" })
-		{
-			throw CreateError(name, "is missing");
-		}
+		return FindNode(name) ?? throw CreateError(name, "is missing");
+	}
 
-		return value;
+	private YamlNode? FindNode(string name)
+	{
+		node.Children.TryGetValue(new YamlScalarNode(name), out YamlNode? value);
+
+		return value is YamlScalarNode { Value: null or "" } ? null : value;
 	}
 }

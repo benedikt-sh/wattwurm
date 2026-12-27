@@ -18,6 +18,7 @@ public static class CoreSetup
 
 	public static void AddCore(this IServiceCollection services, AppConfig config)
 	{
+		services.AddSingleton(config);
 		services.AddSingleton(_ => PostgresConnection.CreateDataSource(config.Database));
 		services.AddSingleton(provider => new Migrator(
 			provider.GetRequiredService<NpgsqlDataSource>(),
