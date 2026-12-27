@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Wattwurm.Core.Configuration;
+using Wattwurm.Core.Devices;
 using Wattwurm.Core.Persistence;
 using Wattwurm.Core.Persistence.Commands;
 using Wattwurm.Core.Persistence.Migrations;
@@ -34,7 +35,10 @@ public static class CoreSetup
 
 		services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordHashIterations);
 		services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
+		services.AddScoped<IDeviceQueries, DeviceQueries>();
 		services.AddScoped<IDeviceCommands, DeviceCommands>();
+		services.AddSingleton(new DevicePasswordCipher(config.EncryptionKey));
+		services.AddScoped<DevicePasswordService>();
 		services.AddScoped<UserService>();
 		services.AddScoped<SessionService>();
 	}

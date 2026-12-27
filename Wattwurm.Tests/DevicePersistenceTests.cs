@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Wattwurm.Core.Devices;
 using Wattwurm.Core.Persistence.Commands;
 using Xunit;
 
@@ -49,6 +51,24 @@ public sealed class DevicePersistenceTests(PostgresFixture postgres)
 		await Commands.SaveDiscoveredAsync(MacAddress, null, "BLU TRV", false);
 
 		Assert.Equal(DBNull.Value, await _database.ExecuteAsync("SELECT \"IpAddress\" FROM devices"));
+	}
+
+	[Fact]
+	public async Task ReadAllPasswords_MarksUnreadableOnes()
+	{
+		await Commands.SaveDiscoveredAsync(MacAddress, "192.168.1.10", "Plug S Gen3", true);
+		await Commands.SaveDiscoveredAsync("AABBCCDDEE01", "192.168.1.11", "Plug S Gen3", true);
+		await Commands.SaveDiscoveredAsync("AABBCCDDEE02", "192.168.1.12", "Plug S Gen3", false);
+		string value = Convert.ToHexString(_database.Get<DevicePasswordCipher>().Encrypt(MacAddress, "secret"));
+
+		// The second device gets the value of the first one.
+		await _database.ExecuteAsync(
+			$"UPDATE devices SET \"EncryptedPassword\" = '\\x{value}' WHERE \"NeedsPassword\"");
+
+		Dictionary<string, string?> passwords = await _database.Get<DevicePasswordService>().ReadAllAsync();
+		Assert.Equal(2, passwords.Count);
+		Assert.Equal("secret", passwords[MacAddress]);
+		Assert.Null(passwords["AABBCCDDEE01"]);
 	}
 
 	public async ValueTask DisposeAsync()
