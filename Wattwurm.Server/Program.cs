@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Wattwurm.Core;
@@ -18,18 +17,11 @@ public class Program
 {
 	public static async Task<int> Main(string[] arguments)
 	{
-		string? command = arguments is [{ } first, ..] && !first.StartsWith('-') ? first : null;
-		if (command is not (null or CreateAdminCommand.Name))
-		{
-			await Console.Error.WriteLineAsync($"Unknown command {command}, the only one is {CreateAdminCommand.Name}");
-
-			return 1;
-		}
-
 		try
 		{
-			AppConfig config = ConfigFile.Read(GetConfigPath(arguments));
-			if (command == CreateAdminCommand.Name)
+			CommandLine commandLine = CommandLine.Parse(arguments);
+			AppConfig config = ConfigFile.Read(commandLine.ConfigPath);
+			if (commandLine.Command == CreateAdminCommand.Name)
 			{
 				return await CreateAdminAsync(config);
 			}
@@ -38,19 +30,12 @@ public class Program
 
 			return 0;
 		}
-		catch (Exception exception) when (exception is ConfigException or DatabaseException)
+		catch (Exception exception) when (exception is CommandLineException or ConfigException or DatabaseException)
 		{
 			await Console.Error.WriteLineAsync(exception.Message);
 
 			return 1;
 		}
-	}
-
-	private static string GetConfigPath(string[] arguments)
-	{
-		IConfiguration options = new ConfigurationBuilder().AddCommandLine(arguments).Build();
-
-		return options["config"] ?? "config.yml";
 	}
 
 	private static async Task<int> CreateAdminAsync(AppConfig config)
