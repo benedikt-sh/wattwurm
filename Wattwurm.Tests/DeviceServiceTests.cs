@@ -138,6 +138,15 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 	}
 
 	[Fact]
+	public async Task ReadNewAsync_LeavesOutDevicesWithoutIpAddress()
+	{
+		await Commands.SaveDiscoveredAsync(MacAddress, null, "BLU TRV", false);
+		await Commands.SaveDiscoveredAsync("AABBCCDDEE00", "192.168.1.10", "Plug S Gen3", false);
+
+		Assert.Equal("AABBCCDDEE00", Assert.Single(await Queries.ReadNewAsync()).MacAddress);
+	}
+
+	[Fact]
 	public async Task IgnoreAsync_DeviceIsNotOfferedAgain()
 	{
 		await Commands.SaveDiscoveredAsync(MacAddress, "127.0.0.1:1", "Plug S Gen3", true);

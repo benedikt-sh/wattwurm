@@ -15,7 +15,8 @@ public interface IDeviceQueries
 	Task<List<EncryptedPasswordViewModel>> ReadEncryptedPasswordsAsync();
 
 	/// <summary>
-	///		Reads all devices that were neither added nor ignored yet, the oldest first.
+	///		Reads all devices that were neither added nor ignored yet, the oldest first. Devices without an IP address
+	///		are left out, because they cannot be added yet.
 	/// </summary>
 	Task<List<NewDeviceViewModel>> ReadNewAsync();
 

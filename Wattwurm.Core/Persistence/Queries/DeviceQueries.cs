@@ -30,7 +30,7 @@ public class DeviceQueries(IDbConnection dbConnection)
 			"""
 			SELECT "MacAddress", "IpAddress", "Model", "NeedsPassword"
 			FROM devices
-			WHERE "Status" = 'new'
+			WHERE "Status" = 'new' AND "IpAddress" IS NOT NULL
 			ORDER BY "Id"
 			"""
 		)).ToList();
