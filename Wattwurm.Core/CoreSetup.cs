@@ -34,6 +34,7 @@ public static class CoreSetup
 
 		services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordHashIterations);
 		services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
+		services.AddScoped<IDeviceCommands, DeviceCommands>();
 		services.AddScoped<UserService>();
 		services.AddScoped<SessionService>();
 	}
