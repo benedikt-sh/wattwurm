@@ -6,6 +6,7 @@ using Wattwurm.Core.Configuration;
 using Wattwurm.Core.Persistence;
 using Wattwurm.Core.Persistence.Commands;
 using Wattwurm.Core.Persistence.Migrations;
+using Wattwurm.Core.Persistence.Queries;
 using Wattwurm.Core.Users;
 
 namespace Wattwurm.Core;
@@ -25,10 +26,14 @@ public static class CoreSetup
 		// Dapper opens the connection for each statement, so it only leaves the pool while it is used.
 		services.AddScoped<IDbConnection>(provider =>
 			provider.GetRequiredService<NpgsqlDataSource>().CreateConnection());
+		services.AddScoped<IUserQueries, UserQueries>();
 		services.AddScoped<IUserCommands, UserCommands>();
+		services.AddScoped<ISessionQueries, SessionQueries>();
+		services.AddScoped<ISessionCommands, SessionCommands>();
 
 		services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordHashIterations);
 		services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
 		services.AddScoped<UserService>();
+		services.AddScoped<SessionService>();
 	}
 }

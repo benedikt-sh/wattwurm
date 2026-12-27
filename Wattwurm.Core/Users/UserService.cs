@@ -1,10 +1,15 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Wattwurm.Core.Persistence.Commands;
+using Wattwurm.Core.Persistence.Queries;
+using Wattwurm.Core.Persistence.ViewModels;
 
 namespace Wattwurm.Core.Users;
 
-public class UserService(IUserCommands userCommands, IPasswordHasher<string> passwordHasher)
+public class UserService(
+	IUserQueries userQueries,
+	IUserCommands userCommands,
+	IPasswordHasher<string> passwordHasher)
 {
 	public const int MinimumPasswordLength = 12;
 
@@ -25,5 +30,22 @@ public class UserService(IUserCommands userCommands, IPasswordHasher<string> pas
 		int createdUsers = await userCommands.CreateAsync(trimmedName, passwordHash, role);
 
 		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
+	}
+
+	// Returns the id of the user, or null for an unknown name and for a wrong password.
+	public async Task<int?> CheckPasswordAsync(string name, string password)
+	{
+		UserCredentialsViewModel? user = await userQueries.FindCredentialsAsync(name.Trim());
+		if (user is null)
+		{
+			// Takes as long as checking a password, so that the response time does not reveal which names exist.
+			passwordHasher.HashPassword(name, password);
+
+			return null;
+		}
+
+		PasswordVerificationResult result = passwordHasher.VerifyHashedPassword(name, user.PasswordHash, password);
+
+		return result == PasswordVerificationResult.Failed ? null : user.Id;
 	}
 }

@@ -66,6 +66,17 @@ public sealed class UserServiceTests(PostgresFixture postgres)
 		Assert.Equal(expected, await Users.CreateAsync(name, password, UserRole.Admin));
 	}
 
+	[Fact]
+	public async Task CheckPasswordAsync_ReturnsIdOnlyForTheRightPassword()
+	{
+		await Users.CreateAsync("Anna", Password, UserRole.Viewer);
+
+		object? id = await _database.ExecuteAsync("SELECT \"Id\" FROM users");
+		Assert.Equal(id, await Users.CheckPasswordAsync(" anna ", Password));
+		Assert.Null(await Users.CheckPasswordAsync("anna", "wrong horse battery"));
+		Assert.Null(await Users.CheckPasswordAsync("berta", Password));
+	}
+
 	public async ValueTask DisposeAsync()
 	{
 		await _database.DisposeAsync();
