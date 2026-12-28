@@ -20,9 +20,6 @@ namespace Wattwurm.Server;
 
 public class Program
 {
-	// Read by ASP.NET Core
-	private static readonly string[] HostOptions = ["--environment", "--contentRoot", "--applicationName"];
-
 	public static async Task<int> Main(string[] arguments)
 	{
 		// Exceptions are reported below, and ASP.NET Core shuts down on its own.
@@ -33,7 +30,11 @@ public class Program
 		};
 		try
 		{
-			return await CreateRootCommand(arguments).Parse(arguments).InvokeAsync(invocation);
+			RootCommand rootCommand = RootCommandFactory.Create(
+				config => RunServerAsync(arguments, config),
+				CreateAdminAsync);
+
+			return await rootCommand.Parse(arguments).InvokeAsync(invocation);
 		}
 		catch (Exception exception) when (exception is ConfigException or DatabaseException)
 		{
@@ -53,37 +54,6 @@ public class Program
 
 			return 1;
 		}
-	}
-
-	private static RootCommand CreateRootCommand(string[] arguments)
-	{
-		Option<string> configOption = new("--config")
-		{
-			Description         = "Path of the config file",
-			DefaultValueFactory = _ => "config.yml",
-			Recursive           = true
-		};
-
-		Command createAdmin = new("create-admin", "Create an admin");
-		createAdmin.SetAction((result, _) => CreateAdminAsync(ConfigFile.Read(result.GetRequiredValue(configOption))));
-
-		RootCommand root = new("Start the server")
-		{
-			configOption,
-			createAdmin
-		};
-		foreach (string name in HostOptions)
-		{
-			root.Add(new Option<string>(name)
-			{
-				Hidden = true
-			});
-		}
-
-		root.SetAction((result, _) =>
-			RunServerAsync(arguments, ConfigFile.Read(result.GetRequiredValue(configOption))));
-
-		return root;
 	}
 
 	private static async Task<int> CreateAdminAsync(AppConfig config)
