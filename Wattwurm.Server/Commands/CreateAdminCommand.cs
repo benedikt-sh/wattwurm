@@ -6,8 +6,6 @@ namespace Wattwurm.Server.Commands;
 
 public class CreateAdminCommand(UserService users, IPrompt prompt)
 {
-	public const string Name = "create-admin";
-
 	// Returns the exit code
 	public async Task<int> RunAsync()
 	{

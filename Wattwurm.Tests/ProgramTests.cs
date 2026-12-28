@@ -33,12 +33,30 @@ public class ProgramTests(PostgresFixture postgres)
 		Assert.Equal(1, exitCode);
 	}
 
-	[Fact]
-	public async Task Main_UnknownCommand_ReturnsError()
+	[Theory]
+	[InlineData("--config missing.yml")]
+	[InlineData("--config=missing.yml")]
+	[InlineData("--config missing.yml --environment Staging")]
+	[InlineData("create-admin --config missing.yml")]
+	[InlineData("--config missing.yml create-admin")]
+	public async Task Main_ConfigOption_IsUsed(string arguments)
 	{
-		int exitCode = await Program.Main(["create-user"]);
+		string error = await ReadErrorAsync(arguments.Split(' '));
 
-		Assert.Equal(1, exitCode);
+		Assert.Contains("missing.yml: cannot be read.", error);
+	}
+
+	[Theory]
+	[InlineData("create-user", "'create-user'")]
+	[InlineData("create-admin anna", "'anna'")]
+	[InlineData("--confg other.yml", "'--confg'")]
+	[InlineData("create-admin --config", "'--config'")]
+	[InlineData("--config=", "'--config'")]
+	public async Task Main_InvalidArguments_NamesTheProblem(string arguments, string problem)
+	{
+		string error = await ReadErrorAsync(arguments.Split(' '));
+
+		Assert.Contains(problem, error);
 	}
 
 	[Fact]
