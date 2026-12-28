@@ -1,14 +1,22 @@
 namespace Wattwurm.Core.Users;
 
-// Stored in lower case in the database.
+/// <summary>
+///		What a user is allowed to do. Stored in lower case in the database.
+/// </summary>
 public enum UserRole
 {
-	// Can only read
+	/// <summary>
+	///		Can only read.
+	/// </summary>
 	Viewer,
 
-	// Can also control devices
+	/// <summary>
+	///		Can also control devices.
+	/// </summary>
 	Operator,
 
-	// Can do everything
+	/// <summary>
+	///		Can do everything.
+	/// </summary>
 	Admin
 }

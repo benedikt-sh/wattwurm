@@ -5,11 +5,19 @@ using Wattwurm.Core.Configuration;
 
 namespace Wattwurm.Server.Commands;
 
+/// <summary>
+///		Defines the commands and options of the command line.
+/// </summary>
 public static class RootCommandFactory
 {
-	// Read by ASP.NET Core
+	/// <summary>
+	///		Options that are read by ASP.NET Core. They are accepted, but not shown in the help.
+	/// </summary>
 	private static readonly string[] HostOptions = ["--environment", "--contentRoot", "--applicationName"];
 
+	/// <summary>
+	///		Creates the root command, which starts the server if no other command is given.
+	/// </summary>
 	public static RootCommand Create(Func<AppConfig, Task> runServer)
 	{
 		Option<string> configOption = new("--config")
@@ -41,6 +49,9 @@ public static class RootCommandFactory
 		return rootCommand;
 	}
 
+	/// <summary>
+	///		Reads the config file that was selected on the command line.
+	/// </summary>
 	private static AppConfig ReadConfig(ParseResult result, Option<string> configOption)
 	{
 		return ConfigFile.Read(result.GetRequiredValue(configOption));
