@@ -3,9 +3,11 @@ using System.Text;
 
 namespace Wattwurm.Server.Commands;
 
+/// <inheritdoc />
 public class ConsolePrompt
 	: IPrompt
 {
+	/// <inheritdoc />
 	public string AskText(string label)
 	{
 		Console.Write($"{label}: ");
@@ -13,6 +15,7 @@ public class ConsolePrompt
 		return Console.ReadLine() ?? "";
 	}
 
+	/// <inheritdoc />
 	public string AskSecret(string label)
 	{
 		// Without a terminal there is no echo to hide, and Console.ReadKey does not work.
@@ -28,6 +31,9 @@ public class ConsolePrompt
 		return secret;
 	}
 
+	/// <summary>
+	///		Reads a line without showing it. Backspace removes the last character.
+	/// </summary>
 	private static string ReadHiddenLine()
 	{
 		StringBuilder line = new();

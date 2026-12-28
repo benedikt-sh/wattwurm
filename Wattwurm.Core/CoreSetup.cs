@@ -12,11 +12,19 @@ using Wattwurm.Core.Users;
 
 namespace Wattwurm.Core;
 
+/// <summary>
+///		Registers the services of this project.
+/// </summary>
 public static class CoreSetup
 {
-	// Recommended by OWASP for PBKDF2-HMAC-SHA512, the default is 100,000.
+	/// <summary>
+	///		Recommended by OWASP for PBKDF2-HMAC-SHA512, the default is 100,000.
+	/// </summary>
 	private const int PasswordHashIterations = 220_000;
 
+	/// <summary>
+	///		Adds the database, the migrations and the user management.
+	/// </summary>
 	public static void AddCore(this IServiceCollection services, AppConfig config)
 	{
 		services.AddSingleton(config);

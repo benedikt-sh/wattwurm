@@ -7,11 +7,20 @@ using Npgsql;
 
 namespace Wattwurm.Core.Persistence.Migrations;
 
+/// <summary>
+///		Brings the database schema up to date.
+/// </summary>
 public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migrations)
 {
+	/// <summary>
+	///		Turns off the timeout, because a migration can take long.
+	/// </summary>
 	private const int NoTimeout = 0;
 
-	// Runs all new migrations in one transaction, so a failure leaves the database as it was before the start.
+	/// <summary>
+	///		Runs all new migrations in one transaction, so a failure leaves the database as it was before the start.
+	/// </summary>
+	/// <returns>The names of the migrations that were run.</returns>
 	public async Task<IReadOnlyList<string>> RunAsync()
 	{
 		await using NpgsqlConnection  connection   = await OpenConnectionAsync();
@@ -32,6 +41,9 @@ public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migr
 		return newMigrations.Select(migration => migration.Name).ToList();
 	}
 
+	/// <summary>
+	///		Opens a connection and reports failures as <see cref="DatabaseException"/>.
+	/// </summary>
 	private async Task<NpgsqlConnection> OpenConnectionAsync()
 	{
 		try
@@ -44,6 +56,9 @@ public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migr
 		}
 	}
 
+	/// <summary>
+	///		Waits until no other instance migrates, then reads the names of the migrations that have already been run.
+	/// </summary>
 	private static async Task<HashSet<string>> LockAndReadAppliedAsync(NpgsqlConnection connection)
 	{
 		await connection.ExecuteAsync(
@@ -60,6 +75,9 @@ public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migr
 		return (await connection.QueryAsync<string>("""SELECT "Name" FROM schema_migrations""")).ToHashSet();
 	}
 
+	/// <summary>
+	///		Runs a migration and stores its name.
+	/// </summary>
 	private static async Task ApplyAsync(NpgsqlConnection connection, Migration migration)
 	{
 		try

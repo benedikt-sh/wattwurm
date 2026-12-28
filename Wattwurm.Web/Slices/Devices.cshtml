@@ -4,5 +4,8 @@
 </div>
 <p class="card empty">@WebAssets.Icon("plug") No devices yet</p>
 @functions {
+	/// <summary>
+	///		The values for the layout.
+	/// </summary>
 	public LayoutModel LayoutModel => new("Devices", HttpContext?.User);
 }

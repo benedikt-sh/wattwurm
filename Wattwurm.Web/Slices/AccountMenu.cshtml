@@ -7,8 +7,14 @@
 	</form>
 </div>
 @functions {
+	/// <summary>
+	///		The role of the user in lower case.
+	/// </summary>
 	private string RoleName => Model.FindFirstValue(ClaimTypes.Role)?.ToLowerInvariant() ?? "";
 
+	/// <summary>
+	///		The icon for the role.
+	/// </summary>
 	private string RoleIcon => RoleName switch
 	{
 		"admin" => "user-shield",

@@ -3,8 +3,14 @@ using Wattwurm.Core.Configuration;
 
 namespace Wattwurm.Core.Persistence;
 
+/// <summary>
+///		Creates the connection to Postgres.
+/// </summary>
 public static class PostgresConnection
 {
+	/// <summary>
+	///		Creates the connection pool. TLS is used if the server offers it.
+	/// </summary>
 	public static NpgsqlDataSource CreateDataSource(DatabaseConfig config)
 	{
 		NpgsqlConnectionStringBuilder connectionString = new()
