@@ -1,0 +1,29 @@
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+using Wattwurm.Core.Persistence.Commands;
+
+namespace Wattwurm.Core.Users;
+
+public class UserService(IUserCommands userCommands, IPasswordHasher<string> passwordHasher)
+{
+	public const int MinimumPasswordLength = 12;
+
+	public async Task<CreateUserResult> CreateAsync(string name, string password, UserRole role)
+	{
+		string trimmedName = name.Trim();
+		if (trimmedName.Length == 0)
+		{
+			return CreateUserResult.NameMissing;
+		}
+
+		if (password.Length < MinimumPasswordLength)
+		{
+			return CreateUserResult.PasswordTooShort;
+		}
+
+		string passwordHash = passwordHasher.HashPassword(trimmedName, password);
+		int    createdUsers = await userCommands.CreateAsync(trimmedName, passwordHash, role);
+
+		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
+	}
+}

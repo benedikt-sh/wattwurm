@@ -1,11 +1,11 @@
 using System;
+using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -13,6 +13,7 @@ using Wattwurm.Core;
 using Wattwurm.Core.Configuration;
 using Wattwurm.Core.Persistence;
 using Wattwurm.Core.Persistence.Migrations;
+using Wattwurm.Server.Commands;
 using Wattwurm.Web;
 
 namespace Wattwurm.Server;
@@ -21,12 +22,17 @@ public class Program
 {
 	public static async Task<int> Main(string[] arguments)
 	{
+		// Exceptions are reported below, and ASP.NET Core shuts down on its own.
+		InvocationConfiguration invocation = new()
+		{
+			EnableDefaultExceptionHandler = false,
+			ProcessTerminationTimeout     = null
+		};
 		try
 		{
-			AppConfig config = ConfigFile.Read(GetConfigPath(arguments));
-			await RunServerAsync(arguments, config);
+			RootCommand rootCommand = RootCommandFactory.Create(config => RunServerAsync(arguments, config));
 
-			return 0;
+			return await rootCommand.Parse(arguments).InvokeAsync(invocation);
 		}
 		catch (Exception exception) when (exception is ConfigException or DatabaseException)
 		{
@@ -46,13 +52,6 @@ public class Program
 
 			return 1;
 		}
-	}
-
-	private static string GetConfigPath(string[] arguments)
-	{
-		IConfiguration options = new ConfigurationBuilder().AddCommandLine(arguments).Build();
-
-		return options["config"] ?? "config.yml";
 	}
 
 	// Kestrel would open the socket itself, but then the host logs a stack trace when the address is in use.
