@@ -30,9 +30,7 @@ public class Program
 		};
 		try
 		{
-			RootCommand rootCommand = RootCommandFactory.Create(
-				config => RunServerAsync(arguments, config),
-				CreateAdminAsync);
+			RootCommand rootCommand = RootCommandFactory.Create(config => RunServerAsync(arguments, config));
 
 			return await rootCommand.Parse(arguments).InvokeAsync(invocation);
 		}
@@ -54,20 +52,6 @@ public class Program
 
 			return 1;
 		}
-	}
-
-	private static async Task<int> CreateAdminAsync(AppConfig config)
-	{
-		ServiceCollection services = new();
-		services.AddCore(config);
-		services.AddSingleton<IPrompt, ConsolePrompt>();
-		services.AddScoped<CreateAdminCommand>();
-
-		await using ServiceProvider provider = services.BuildServiceProvider();
-		await provider.GetRequiredService<Migrator>().RunAsync();
-		await using AsyncServiceScope scope = provider.CreateAsyncScope();
-
-		return await scope.ServiceProvider.GetRequiredService<CreateAdminCommand>().RunAsync();
 	}
 
 	// Kestrel would open the socket itself, but then the host logs a stack trace when the address is in use.
