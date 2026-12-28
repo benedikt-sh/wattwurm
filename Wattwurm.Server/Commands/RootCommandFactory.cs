@@ -10,7 +10,7 @@ public static class RootCommandFactory
 	// Read by ASP.NET Core
 	private static readonly string[] HostOptions = ["--environment", "--contentRoot", "--applicationName"];
 
-	public static RootCommand Create(Func<AppConfig, Task> runServer, Func<AppConfig, Task<int>> createAdmin)
+	public static RootCommand Create(Func<AppConfig, Task> runServer)
 	{
 		Option<string> configOption = new("--config")
 		{
@@ -20,7 +20,8 @@ public static class RootCommandFactory
 		};
 
 		Command createAdminCommand = new("create-admin", "Create an admin");
-		createAdminCommand.SetAction((result, _) => createAdmin(ReadConfig(result, configOption)));
+		createAdminCommand.SetAction((result, _) =>
+			CommandRunner.RunAsync<CreateAdminCommand>(ReadConfig(result, configOption)));
 
 		RootCommand rootCommand = new("Start the server")
 		{
