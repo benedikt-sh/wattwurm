@@ -19,12 +19,12 @@ public sealed class TestDatabase
 	private TestDatabase(ServiceProvider provider)
 	{
 		_provider = provider;
-		_scope = provider.CreateAsyncScope();
+		_scope    = provider.CreateAsyncScope();
 	}
 
 	public static async Task<TestDatabase> CreateAsync(PostgresFixture postgres)
 	{
-		using TestConfig config = new(TestConfig.CreateContent(postgres.CreateDatabase()));
+		using TestConfig  config   = new(TestConfig.CreateContent(postgres.CreateDatabase()));
 		ServiceCollection services = new();
 		services.AddCore(ConfigFile.Read(config.Path));
 		ServiceProvider provider = services.BuildServiceProvider(validateScopes: true);
