@@ -1,0 +1,27 @@
+# Copy this file to config.yml and replace the placeholders. All settings are required.
+# Put values with special characters in single quotes.
+
+# IP address and port of the web interface. IPv6 addresses need quotes: '[::]:5000'
+listen_address: 0.0.0.0:5000
+
+# Encrypts the stored device passwords. Create a key with: openssl rand -base64 32
+encryption_key: <32 bytes, Base64 encoded>
+
+# Postgres
+database:
+  host: localhost
+  port: 5432
+  name: wattwurm
+  user: wattwurm
+  password: <password>
+
+# How new devices are found
+discovery:
+  mdns: true
+
+  # Subnets to scan in addition to mDNS, [] for none
+  subnets:
+    - 192.168.1.0/24
+
+  # Time between two searches, 1 to 1440
+  interval_minutes: 5
