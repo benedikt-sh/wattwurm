@@ -9,8 +9,14 @@ using Wattwurm.Web.Devices;
 
 namespace Wattwurm.Web;
 
+/// <summary>
+///		Adds the web interface to the app.
+/// </summary>
 public static class WebSetup
 {
+	/// <summary>
+	///		Adds the sign-in. All endpoints need a session, unless they allow anonymous access.
+	/// </summary>
 	public static void AddWeb(this IServiceCollection services)
 	{
 		services.AddAuthenticationCore(options =>
@@ -24,6 +30,9 @@ public static class WebSetup
 		});
 	}
 
+	/// <summary>
+	///		Maps the static files and pages.
+	/// </summary>
 	public static void MapWeb(this WebApplication app)
 	{
 		// Everything after the static files needs a session, unless the endpoint allows anonymous access.
@@ -36,7 +45,10 @@ public static class WebSetup
 		app.MapDevices();
 	}
 
-	// ASP.NET Core only checks endpoints with form parameters on its own.
+	/// <summary>
+	///		Rejects changes that other websites send through the browser of the user.
+	///		ASP.NET Core only checks endpoints with form parameters on its own.
+	/// </summary>
 	private static async Task RejectCrossOriginRequestsAsync(HttpContext context, RequestDelegate next)
 	{
 		ICsrfProtection      protection = context.RequestServices.GetRequiredService<ICsrfProtection>();

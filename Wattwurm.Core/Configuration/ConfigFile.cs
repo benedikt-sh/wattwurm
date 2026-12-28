@@ -7,14 +7,29 @@ using YamlDotNet.RepresentationModel;
 
 namespace Wattwurm.Core.Configuration;
 
+/// <summary>
+///		Reads and validates <c>config.yml</c>.
+/// </summary>
 public static class ConfigFile
 {
+	/// <summary>
+	///		The length of the encryption key in bytes.
+	/// </summary>
 	private const int EncryptionKeyLength = 32;
 
+	/// <summary>
+	///		Used when <c>max_sessions_per_user</c> is not set.
+	/// </summary>
 	private const int DefaultMaxSessionsPerUser = 4;
 
+	/// <summary>
+	///		The longest time between two searches for devices.
+	/// </summary>
 	private const int MinutesPerDay = 24 * 60;
 
+	/// <summary>
+	///		Reads all settings. Throws a <see cref="ConfigException"/> that names the first invalid setting.
+	/// </summary>
 	public static AppConfig Read(string path)
 	{
 		ConfigSection root = ReadRoot(path);
@@ -31,6 +46,9 @@ public static class ConfigFile
 		};
 	}
 
+	/// <summary>
+	///		Reads the settings in <c>database</c>.
+	/// </summary>
 	private static DatabaseConfig GetDatabase(ConfigSection section)
 	{
 		return new DatabaseConfig
@@ -43,6 +61,9 @@ public static class ConfigFile
 		};
 	}
 
+	/// <summary>
+	///		Reads the settings in <c>discovery</c>.
+	/// </summary>
 	private static DiscoveryConfig GetDiscovery(ConfigSection section)
 	{
 		return new DiscoveryConfig
@@ -53,7 +74,9 @@ public static class ConfigFile
 		};
 	}
 
-	// Uses the YAML nodes directly, because the object mapping of YamlDotNet needs reflection.
+	/// <summary>
+	///		Parses the file. Uses the YAML nodes directly, because the object mapping of YamlDotNet needs reflection.
+	/// </summary>
 	private static ConfigSection ReadRoot(string path)
 	{
 		YamlStream yaml = [];
@@ -84,6 +107,9 @@ public static class ConfigFile
 		return new ConfigSection(root, path);
 	}
 
+	/// <summary>
+	///		Reads an IP address with a port.
+	/// </summary>
 	private static IPEndPoint GetEndPoint(ConfigSection section, string name)
 	{
 		// An address without a port is parsed as port 0.
@@ -95,6 +121,9 @@ public static class ConfigFile
 		return endPoint;
 	}
 
+	/// <summary>
+	///		Reads a Base64 encoded key and checks its length.
+	/// </summary>
 	private static byte[] GetEncryptionKey(ConfigSection section, string name)
 	{
 		byte[] key      = new byte[EncryptionKeyLength];
@@ -107,6 +136,9 @@ public static class ConfigFile
 		return key;
 	}
 
+	/// <summary>
+	///		Reads a list of subnets in CIDR notation.
+	/// </summary>
 	private static List<IPNetwork> GetSubnets(ConfigSection section, string name)
 	{
 		List<IPNetwork> subnets = [];

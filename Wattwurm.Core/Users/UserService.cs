@@ -6,13 +6,22 @@ using Wattwurm.Core.Persistence.ViewModels;
 
 namespace Wattwurm.Core.Users;
 
+/// <summary>
+///		Manages the users of the app.
+/// </summary>
 public class UserService(
 	IUserQueries userQueries,
 	IUserCommands userCommands,
 	IPasswordHasher<string> passwordHasher)
 {
+	/// <summary>
+	///		The minimum number of characters in a password.
+	/// </summary>
 	public const int MinimumPasswordLength = 12;
 
+	/// <summary>
+	///		Checks the name and the password and creates a user. Only the hash of the password is stored.
+	/// </summary>
 	public async Task<CreateUserResult> CreateAsync(string name, string password, UserRole role)
 	{
 		string trimmedName = name.Trim();
@@ -32,7 +41,10 @@ public class UserService(
 		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
 	}
 
-	// Returns the id of the user, or null for an unknown name and for a wrong password.
+	/// <summary>
+	///		Checks the name and the password of a user.
+	/// </summary>
+	/// <returns>The id of the user, or <c>null</c> for an unknown name and for a wrong password.</returns>
 	public async Task<int?> CheckPasswordAsync(string name, string password)
 	{
 		UserCredentialsViewModel? user = await userQueries.FindCredentialsAsync(name.Trim());

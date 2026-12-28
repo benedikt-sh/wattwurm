@@ -6,16 +6,29 @@ using Wattwurm.Core.Users;
 
 namespace Wattwurm.Web.Authentication;
 
-// Does not use the base class of ASP.NET Core, because its setup also starts the data protection with keys on disk.
+/// <summary>
+///		Signs users in with the session from their cookie.
+///		Does not use the base class of ASP.NET Core, because that also starts the data protection with keys on disk.
+/// </summary>
 internal class SessionAuthenticationHandler(SessionService sessions)
 	: IAuthenticationHandler
 {
+	/// <summary>
+	///		The name under which the handler is registered.
+	/// </summary>
 	public const string Scheme = "Session";
 
+	/// <summary>
+	///		The current request.
+	/// </summary>
 	private HttpContext _context = null!;
 
+	/// <summary>
+	///		The result for the current request, so that the session is only read once.
+	/// </summary>
 	private Task<AuthenticateResult>? _result;
 
+	/// <inheritdoc />
 	public Task InitializeAsync(AuthenticationScheme scheme, HttpContext context)
 	{
 		_context = context;
@@ -23,11 +36,15 @@ internal class SessionAuthenticationHandler(SessionService sessions)
 		return Task.CompletedTask;
 	}
 
+	/// <inheritdoc />
 	public Task<AuthenticateResult> AuthenticateAsync()
 	{
 		return _result ??= ReadSessionAsync();
 	}
 
+	/// <summary>
+	///		Sends users without a session to the sign-in page.
+	/// </summary>
 	public Task ChallengeAsync(AuthenticationProperties? properties)
 	{
 		// htmx would follow a redirect and put the sign-in page into the current page.
@@ -44,6 +61,9 @@ internal class SessionAuthenticationHandler(SessionService sessions)
 		return Task.CompletedTask;
 	}
 
+	/// <summary>
+	///		Rejects users whose role is not sufficient.
+	/// </summary>
 	public Task ForbidAsync(AuthenticationProperties? properties)
 	{
 		_context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -51,6 +71,9 @@ internal class SessionAuthenticationHandler(SessionService sessions)
 		return Task.CompletedTask;
 	}
 
+	/// <summary>
+	///		Reads the session and renews the cookie if the session was extended.
+	/// </summary>
 	private async Task<AuthenticateResult> ReadSessionAsync()
 	{
 		if (SessionCookie.Read(_context) is not { } token)
@@ -75,6 +98,9 @@ internal class SessionAuthenticationHandler(SessionService sessions)
 		return AuthenticateResult.Success(new AuthenticationTicket(CreatePrincipal(session), Scheme));
 	}
 
+	/// <summary>
+	///		Creates the user for ASP.NET Core with the name and the role.
+	/// </summary>
 	private static ClaimsPrincipal CreatePrincipal(Session session)
 	{
 		return new ClaimsPrincipal(new ClaimsIdentity(

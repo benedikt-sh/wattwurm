@@ -6,9 +6,15 @@ using Wattwurm.Core.Persistence.ViewModels;
 
 namespace Wattwurm.Core.Devices;
 
+/// <summary>
+///		Provides the stored device passwords.
+/// </summary>
 public class DevicePasswordService(IDeviceQueries deviceQueries, DevicePasswordCipher cipher)
 {
-	// Returns the password by MAC address, null marks a password that is stored but unreadable.
+	/// <summary>
+	///		Reads and decrypts all stored passwords.
+	/// </summary>
+	/// <returns>The passwords by MAC address, <c>null</c> marks one that is stored but unreadable.</returns>
 	public async Task<Dictionary<string, string?>> ReadAllAsync()
 	{
 		List<EncryptedPasswordViewModel> passwords = await deviceQueries.ReadEncryptedPasswordsAsync();

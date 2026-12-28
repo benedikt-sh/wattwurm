@@ -4,15 +4,30 @@ using System.Text;
 
 namespace Wattwurm.Core.Devices;
 
-// Encrypts with AES-256-GCM. The value consists of the nonce, the tag and the encrypted password.
+/// <summary>
+///		Encrypts device passwords with AES-256-GCM.
+///		The value consists of the nonce, the tag and the encrypted password.
+/// </summary>
 public class DevicePasswordCipher(byte[] key)
 {
+	/// <summary>
+	///		The length of the nonce in bytes.
+	/// </summary>
 	private static readonly int NonceLength = AesGcm.NonceByteSizes.MaxSize;
 
+	/// <summary>
+	///		The length of the authentication tag in bytes.
+	/// </summary>
 	private static readonly int TagLength = AesGcm.TagByteSizes.MaxSize;
 
+	/// <summary>
+	///		The number of bytes before the encrypted password.
+	/// </summary>
 	private static readonly int HeaderLength = NonceLength + TagLength;
 
+	/// <summary>
+	///		Encrypts a password. The value can only be decrypted for the same MAC address.
+	/// </summary>
 	public byte[] Encrypt(string macAddress, string password)
 	{
 		byte[]     plaintext = Encoding.UTF8.GetBytes(password);
@@ -31,7 +46,10 @@ public class DevicePasswordCipher(byte[] key)
 		return value;
 	}
 
-	// Returns null if the value is damaged, or was encrypted with another key or for another device.
+	/// <summary>
+	///		Decrypts a password.
+	/// </summary>
+	/// <returns>The password, or <c>null</c> if the value is damaged or belongs to another key or device.</returns>
 	public string? Decrypt(string macAddress, byte[] value)
 	{
 		if (value.Length < HeaderLength)
@@ -58,6 +76,9 @@ public class DevicePasswordCipher(byte[] key)
 		return Encoding.UTF8.GetString(plaintext);
 	}
 
+	/// <summary>
+	///		Binds the encrypted password to the device.
+	/// </summary>
 	private static byte[] GetAssociatedData(string macAddress)
 	{
 		return Encoding.ASCII.GetBytes(macAddress);
