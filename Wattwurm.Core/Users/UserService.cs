@@ -27,7 +27,7 @@ public class UserService(
 		}
 
 		string passwordHash = passwordHasher.HashPassword(trimmedName, password);
-		int createdUsers = await userCommands.CreateAsync(trimmedName, passwordHash, role);
+		int    createdUsers = await userCommands.CreateAsync(trimmedName, passwordHash, role);
 
 		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
 	}

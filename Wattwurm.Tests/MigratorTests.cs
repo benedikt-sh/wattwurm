@@ -80,10 +80,10 @@ public sealed class MigratorTests(PostgresFixture postgres)
 		DatabaseConfig database = postgres.CreateDatabase();
 		await using NpgsqlDataSource dataSource = PostgresConnection.CreateDataSource(new DatabaseConfig
 		{
-			Host = database.Host,
-			Port = database.Port,
-			Name = database.Name,
-			User = database.User,
+			Host     = database.Host,
+			Port     = database.Port,
+			Name     = database.Name,
+			User     = database.User,
 			Password = "wrong"
 		});
 
@@ -115,9 +115,9 @@ public sealed class MigratorTests(PostgresFixture postgres)
 
 	private async Task<List<string>> ReadAsync(string sql)
 	{
-		await using NpgsqlCommand command = _dataSource.CreateCommand(sql);
-		await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(CancellationToken);
-		List<string> values = [];
+		await using NpgsqlCommand    command = _dataSource.CreateCommand(sql);
+		await using NpgsqlDataReader reader  = await command.ExecuteReaderAsync(CancellationToken);
+		List<string>                 values  = [];
 		while (await reader.ReadAsync(CancellationToken))
 		{
 			values.Add(reader.GetString(0));

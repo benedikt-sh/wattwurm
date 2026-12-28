@@ -38,8 +38,8 @@ public static class WebAssets
 	{
 		return new StaticFileOptions
 		{
-			FileProvider = new EmbeddedFileProvider(typeof(WebAssets).Assembly, "Wattwurm.Web.Assets"),
-			RequestPath = RequestPath,
+			FileProvider      = new EmbeddedFileProvider(typeof(WebAssets).Assembly, "Wattwurm.Web.Assets"),
+			RequestPath       = RequestPath,
 			OnPrepareResponse = SetCacheControl
 		};
 	}
@@ -60,11 +60,11 @@ public static class WebAssets
 	// Replaces the svg element of the file, so that the CSS of the page controls size and colours.
 	private static HtmlString CreateSvg(string cssClass, string viewBox, string path)
 	{
-		using StreamReader reader = new(OpenRead(path));
-		string svg = reader.ReadToEnd();
-		int contentStart = svg.IndexOf('>', svg.IndexOf("<svg", StringComparison.Ordinal)) + 1;
-		int contentEnd = svg.LastIndexOf("</svg>", StringComparison.Ordinal);
-		string content = svg[contentStart..contentEnd].Trim();
+		using StreamReader reader       = new(OpenRead(path));
+		string             svg          = reader.ReadToEnd();
+		int                contentStart = svg.IndexOf('>', svg.IndexOf("<svg", StringComparison.Ordinal)) + 1;
+		int                contentEnd   = svg.LastIndexOf("</svg>", StringComparison.Ordinal);
+		string             content      = svg[contentStart..contentEnd].Trim();
 
 		return new HtmlString($"""<svg class="{cssClass}" viewBox="{viewBox}" aria-hidden="true">{content}</svg>""");
 	}

@@ -37,8 +37,8 @@ public sealed class UserServiceTests(PostgresFixture postgres)
 	{
 		await Users.CreateAsync("anna", Password, UserRole.Admin);
 
-		string hash = Assert.IsType<string>(await _database.ExecuteAsync("SELECT \"PasswordHash\" FROM users"));
-		var hasher = _database.Get<IPasswordHasher<string>>();
+		string hash   = Assert.IsType<string>(await _database.ExecuteAsync("SELECT \"PasswordHash\" FROM users"));
+		var    hasher = _database.Get<IPasswordHasher<string>>();
 		Assert.DoesNotContain(Password, hash);
 		Assert.Equal(PasswordVerificationResult.Success, hasher.VerifyHashedPassword("anna", hash, Password));
 		Assert.Equal(PasswordVerificationResult.Failed, hasher.VerifyHashedPassword("anna", hash, "wrong"));
