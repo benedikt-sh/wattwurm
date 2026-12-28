@@ -10,11 +10,11 @@ public static class PostgresConnection
 		NpgsqlConnectionStringBuilder connectionString = new()
 		{
 			ApplicationName = "wattwurm",
-			Host = config.Host,
-			Port = config.Port,
-			Database = config.Name,
-			Username = config.User,
-			Password = config.Password
+			Host            = config.Host,
+			Port            = config.Port,
+			Database        = config.Name,
+			Username        = config.User,
+			Password        = config.Password
 		};
 
 		// The slim builder keeps the native binary small, but leaves out TLS.

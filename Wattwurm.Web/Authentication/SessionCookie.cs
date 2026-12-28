@@ -31,7 +31,7 @@ internal static class SessionCookie
 		{
 			HttpOnly = true,
 			SameSite = SameSiteMode.Lax,
-			Secure = IsHttps(context.Request)
+			Secure   = IsHttps(context.Request)
 		};
 	}
 

@@ -15,9 +15,9 @@ public class DevicePasswordCipher(byte[] key)
 
 	public byte[] Encrypt(string macAddress, string password)
 	{
-		byte[] plaintext = Encoding.UTF8.GetBytes(password);
-		byte[] value = new byte[HeaderLength + plaintext.Length];
-		Span<byte> nonce = value.AsSpan(0, NonceLength);
+		byte[]     plaintext = Encoding.UTF8.GetBytes(password);
+		byte[]     value     = new byte[HeaderLength + plaintext.Length];
+		Span<byte> nonce     = value.AsSpan(0, NonceLength);
 		RandomNumberGenerator.Fill(nonce);
 
 		using AesGcm aes = new(key, TagLength);
@@ -39,8 +39,8 @@ public class DevicePasswordCipher(byte[] key)
 			return null;
 		}
 
-		byte[] plaintext = new byte[value.Length - HeaderLength];
-		using AesGcm aes = new(key, TagLength);
+		byte[]       plaintext = new byte[value.Length - HeaderLength];
+		using AesGcm aes       = new(key, TagLength);
 		try
 		{
 			aes.Decrypt(

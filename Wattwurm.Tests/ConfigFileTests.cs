@@ -38,10 +38,10 @@ public class ConfigFileTests
 	[InlineData("discovery.interval_minutes")]
 	public void Read_MissingSetting_NamesTheSetting(string setting)
 	{
-		string key = $"{setting.Split('.').Last()}:";
-		string[] lines = TestConfig.Content.Split('\n');
-		string line = lines.Single(line => line.Trim().StartsWith(key, StringComparison.Ordinal));
-		string lineWithoutValue = line[..(line.IndexOf(':') + 1)];
+		string   key              = $"{setting.Split('.').Last()}:";
+		string[] lines            = TestConfig.Content.Split('\n');
+		string   line             = lines.Single(line => line.Trim().StartsWith(key, StringComparison.Ordinal));
+		string   lineWithoutValue = line[..(line.IndexOf(':') + 1)];
 
 		Assert.EndsWith($": {setting} is missing", ReadError(TestConfig.Content.Replace(line, "")));
 		Assert.EndsWith($": {setting} is missing", ReadError(TestConfig.Content.Replace(line, lineWithoutValue)));

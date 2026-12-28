@@ -77,10 +77,10 @@ public class SignInTests(AppFactory factory)
 		await factory.CreateUserAsync();
 		using HttpClient client = factory.CreateClient(NoRedirects);
 
-		using HttpResponseMessage wrongName = await AppFactory.SignInAsync(client, "berta", AppFactory.Password);
+		using HttpResponseMessage wrongName     = await AppFactory.SignInAsync(client, "berta", AppFactory.Password);
 		using HttpResponseMessage wrongPassword = await AppFactory.SignInAsync(client, "anna", "wrong horse battery");
 
-		string wrongNameHtml = await wrongName.Content.ReadAsStringAsync(CancellationToken);
+		string wrongNameHtml     = await wrongName.Content.ReadAsStringAsync(CancellationToken);
 		string wrongPasswordHtml = await wrongPassword.Content.ReadAsStringAsync(CancellationToken);
 		Assert.Equal(HttpStatusCode.BadRequest, wrongName.StatusCode);
 		Assert.Equal(HttpStatusCode.BadRequest, wrongPassword.StatusCode);
@@ -133,7 +133,7 @@ public class SignInTests(AppFactory factory)
 		string cookie = await SignInAndGetCookieAsync();
 
 		await using WebApplicationFactory<Program> restartedApp = factory.WithWebHostBuilder(_ => { });
-		using HttpClient client = restartedApp.CreateClient(NoRedirects);
+		using HttpClient                           client       = restartedApp.CreateClient(NoRedirects);
 		client.DefaultRequestHeaders.Add("Cookie", cookie);
 		using HttpResponseMessage response = await client.GetAsync("/", CancellationToken);
 
@@ -144,7 +144,7 @@ public class SignInTests(AppFactory factory)
 	[Fact]
 	public async Task Session_DeletedFromDatabase_EndsWithTheNextRequest()
 	{
-		using HttpClient client = await factory.CreateSignedInClientAsync();
+		using HttpClient          client   = await factory.CreateSignedInClientAsync();
 		using HttpResponseMessage response = await client.GetAsync("/", CancellationToken);
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -159,7 +159,7 @@ public class SignInTests(AppFactory factory)
 		using HttpClient client = await factory.CreateSignedInClientAsync();
 		await ExecuteAsync("UPDATE sessions SET \"ExpiresAt\" = now() + interval '1 minute'");
 
-		using HttpResponseMessage first = await client.GetAsync("/", CancellationToken);
+		using HttpResponseMessage first  = await client.GetAsync("/", CancellationToken);
 		using HttpResponseMessage second = await client.GetAsync("/", CancellationToken);
 
 		Assert.Contains("; max-age=2592000", first.Headers.GetValues("Set-Cookie").Single());
@@ -170,7 +170,7 @@ public class SignInTests(AppFactory factory)
 	public async Task SignOut_EndsTheSessionOnTheServer()
 	{
 		await factory.CreateUserAsync();
-		string cookie = await SignInAndGetCookieAsync();
+		string           cookie = await SignInAndGetCookieAsync();
 		using HttpClient client = factory.CreateClient(NoRedirects);
 		client.DefaultRequestHeaders.Add("Cookie", cookie);
 
@@ -200,8 +200,8 @@ public class SignInTests(AppFactory factory)
 	public async Task SignIn_WithSession_EndsTheReplacedSession()
 	{
 		await factory.CreateUserAsync();
-		string replacedCookie = await SignInAndGetCookieAsync();
-		using HttpClient client = factory.CreateClient(NoRedirects);
+		string           replacedCookie = await SignInAndGetCookieAsync();
+		using HttpClient client         = factory.CreateClient(NoRedirects);
 		client.DefaultRequestHeaders.Add("Cookie", replacedCookie);
 
 		using HttpResponseMessage response =
@@ -232,8 +232,8 @@ public class SignInTests(AppFactory factory)
 
 	private async Task ExecuteAsync(string sql)
 	{
-		NpgsqlDataSource dataSource = factory.Services.GetRequiredService<NpgsqlDataSource>();
-		await using NpgsqlCommand command = dataSource.CreateCommand(sql);
+		NpgsqlDataSource          dataSource = factory.Services.GetRequiredService<NpgsqlDataSource>();
+		await using NpgsqlCommand command    = dataSource.CreateCommand(sql);
 		await command.ExecuteNonQueryAsync(CancellationToken);
 	}
 }

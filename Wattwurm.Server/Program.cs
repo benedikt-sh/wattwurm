@@ -23,7 +23,7 @@ public class Program
 		try
 		{
 			CommandLine commandLine = CommandLine.Parse(arguments);
-			AppConfig config = ConfigFile.Read(commandLine.ConfigPath);
+			AppConfig   config      = ConfigFile.Read(commandLine.ConfigPath);
 			if (commandLine.Command == CreateAdminCommand.Name)
 			{
 				return await CreateAdminAsync(config);
@@ -79,9 +79,11 @@ public class Program
 	private static async Task WarnAboutUnreadablePasswordsAsync(WebApplication app)
 	{
 		await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+
 		DevicePasswordService passwordService = scope.ServiceProvider.GetRequiredService<DevicePasswordService>();
-		Dictionary<string, string?> passwords = await passwordService.ReadAllAsync();
-		int unreadablePasswords = passwords.Values.Count(password => password is null);
+
+		Dictionary<string, string?> passwords           = await passwordService.ReadAllAsync();
+		int                         unreadablePasswords = passwords.Values.Count(password => password is null);
 		if (unreadablePasswords > 0)
 		{
 			app.Logger.LogWarning(

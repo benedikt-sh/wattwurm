@@ -33,7 +33,7 @@ internal class SessionAuthenticationHandler(SessionService sessions)
 		// htmx would follow a redirect and put the sign-in page into the current page.
 		if (_context.Request.Headers.ContainsKey("HX-Request"))
 		{
-			_context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+			_context.Response.StatusCode             = StatusCodes.Status401Unauthorized;
 			_context.Response.Headers["HX-Redirect"] = SignInEndpoints.SignInPath;
 		}
 		else

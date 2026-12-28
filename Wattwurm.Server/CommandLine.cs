@@ -13,8 +13,8 @@ public record CommandLine(string? Command, string ConfigPath)
 
 	public static CommandLine Parse(string[] arguments)
 	{
-		string? command = null;
-		string configPath = "config.yml";
+		string? command    = null;
+		string  configPath = "config.yml";
 		for (int index = 0; index < arguments.Length; index++)
 		{
 			string argument = arguments[index];
@@ -30,8 +30,8 @@ public record CommandLine(string? Command, string ConfigPath)
 				continue;
 			}
 
-			string[] parts = argument[2..].Split('=', 2);
-			string option = parts[0];
+			string[] parts  = argument[2..].Split('=', 2);
+			string   option = parts[0];
 			if (option != ConfigOption && !HostOptions.Contains(option))
 			{
 				throw new CommandLineException($"Unknown option --{option}");

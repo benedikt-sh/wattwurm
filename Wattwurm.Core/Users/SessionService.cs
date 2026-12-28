@@ -36,15 +36,15 @@ public class SessionService(
 
 	public async Task<Session?> FindAsync(string token)
 	{
-		byte[] tokenHash = ComputeHash(token);
-		SessionViewModel? session = await sessionQueries.FindAsync(tokenHash);
+		byte[]            tokenHash = ComputeHash(token);
+		SessionViewModel? session   = await sessionQueries.FindAsync(tokenHash);
 		if (session is null)
 		{
 			return null;
 		}
 
-		DateTime expiresAt = DateTime.UtcNow + Lifetime;
-		bool needsExtension = session.ExpiresAt < expiresAt - ExtensionInterval;
+		DateTime expiresAt      = DateTime.UtcNow + Lifetime;
+		bool     needsExtension = session.ExpiresAt < expiresAt - ExtensionInterval;
 		if (needsExtension)
 		{
 			await sessionCommands.ExtendAsync(tokenHash, expiresAt);
