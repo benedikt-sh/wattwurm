@@ -17,9 +17,9 @@ public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migr
 	// Runs all new migrations in one transaction, so a failure leaves the database as it was before the start.
 	public async Task<IReadOnlyList<string>> RunAsync()
 	{
-		await using NpgsqlConnection connection = await OpenConnectionAsync();
-		await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync();
-		HashSet<string> appliedNames = await LockAndReadAppliedAsync(connection);
+		await using NpgsqlConnection  connection   = await OpenConnectionAsync();
+		await using NpgsqlTransaction transaction  = await connection.BeginTransactionAsync();
+		HashSet<string>               appliedNames = await LockAndReadAppliedAsync(connection);
 		List<Migration> newMigrations = migrations
 			.Where(migration => !appliedNames.Contains(migration.Name))
 			.OrderBy(migration => migration.Name, StringComparer.Ordinal)

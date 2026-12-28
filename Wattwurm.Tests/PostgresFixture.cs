@@ -23,19 +23,19 @@ public class PostgresFixture
 	// Every caller gets its own empty database, so that the tests can run in parallel.
 	public DatabaseConfig CreateDatabase()
 	{
-		string name = $"test_{Guid.NewGuid():N}";
-		NpgsqlConnectionStringBuilder server = new(_container.GetConnectionString());
-		using NpgsqlConnection connection = new(server.ConnectionString);
+		string                        name       = $"test_{Guid.NewGuid():N}";
+		NpgsqlConnectionStringBuilder server     = new(_container.GetConnectionString());
+		using NpgsqlConnection        connection = new(server.ConnectionString);
 		connection.Open();
 		using NpgsqlCommand command = new($"CREATE DATABASE {name}", connection);
 		command.ExecuteNonQuery();
 
 		return new DatabaseConfig
 		{
-			Host = server.Host!,
-			Port = server.Port,
-			Name = name,
-			User = server.Username!,
+			Host     = server.Host!,
+			Port     = server.Port,
+			Name     = name,
+			User     = server.Username!,
 			Password = server.Password!
 		};
 	}

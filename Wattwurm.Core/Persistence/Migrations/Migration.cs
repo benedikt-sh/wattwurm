@@ -21,8 +21,8 @@ public record Migration(string Name, string Sql)
 
 	private static Migration ReadResource(string resourceName)
 	{
-		Assembly assembly = typeof(Migration).Assembly;
-		using StreamReader reader = new(assembly.GetManifestResourceStream(resourceName)!);
+		Assembly           assembly = typeof(Migration).Assembly;
+		using StreamReader reader   = new(assembly.GetManifestResourceStream(resourceName)!);
 
 		return new Migration(resourceName[ResourcePrefix.Length..], reader.ReadToEnd());
 	}
