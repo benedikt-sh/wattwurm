@@ -15,7 +15,7 @@ public class DevicePasswordCipherTests
 	[Fact]
 	public void Encrypt_SamePasswordTwice_ReturnsDifferentReadableValues()
 	{
-		byte[] first = _cipher.Encrypt(MacAddress, Password);
+		byte[] first  = _cipher.Encrypt(MacAddress, Password);
 		byte[] second = _cipher.Encrypt(MacAddress, Password);
 
 		Assert.NotEqual(first, second);
