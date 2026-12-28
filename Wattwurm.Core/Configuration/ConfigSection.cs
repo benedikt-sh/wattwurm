@@ -5,9 +5,15 @@ using YamlDotNet.RepresentationModel;
 
 namespace Wattwurm.Core.Configuration;
 
-// Messages never contain the value, it could be a password or the encryption key.
+/// <summary>
+///		A group of settings in the config file.
+///		Messages never contain the value, it could be a password or the encryption key.
+/// </summary>
 internal class ConfigSection(YamlMappingNode node, string filePath, string prefix = "")
 {
+	/// <summary>
+	///		Reads a nested group of settings.
+	/// </summary>
 	public ConfigSection GetSection(string name)
 	{
 		if (GetNode(name) is not YamlMappingNode section)
@@ -18,6 +24,9 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		return new ConfigSection(section, filePath, $"{prefix}{name}.");
 	}
 
+	/// <summary>
+	///		Reads a single value as text.
+	/// </summary>
 	public string GetText(string name)
 	{
 		if (GetNode(name) is not YamlScalarNode { Value: { } value })
@@ -28,6 +37,9 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		return value;
 	}
 
+	/// <summary>
+	///		Reads a whole number and checks that it is in the range. Both limits are allowed.
+	/// </summary>
 	public int GetNumber(string name, int minimum, int maximum)
 	{
 		bool isNumber = int.TryParse(GetText(name), NumberStyles.None, CultureInfo.InvariantCulture, out int number);
@@ -39,6 +51,9 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		return number;
 	}
 
+	/// <summary>
+	///		Reads <c>true</c> or <c>false</c>.
+	/// </summary>
 	public bool GetBoolean(string name)
 	{
 		return GetText(name) switch
@@ -49,6 +64,9 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		};
 	}
 
+	/// <summary>
+	///		Reads a list of single values.
+	/// </summary>
 	public List<string> GetList(string name)
 	{
 		if (GetNode(name) is not YamlSequenceNode sequence || sequence.Any(entry => entry is not YamlScalarNode))
@@ -59,11 +77,17 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 		return sequence.Select(entry => ((YamlScalarNode)entry).Value ?? "").ToList();
 	}
 
+	/// <summary>
+	///		Creates an exception that names the file and the setting.
+	/// </summary>
 	public ConfigException CreateError(string name, string problem)
 	{
 		return new ConfigException($"{filePath}: {prefix}{name} {problem}");
 	}
 
+	/// <summary>
+	///		Finds the node of a setting and checks that it has a value.
+	/// </summary>
 	private YamlNode GetNode(string name)
 	{
 		bool exists = node.Children.TryGetValue(new YamlScalarNode(name), out YamlNode? value);
