@@ -36,10 +36,10 @@ public sealed class AddDeviceTests(AppFactory factory)
 	public async Task Notice_ShowsNewDevicesOnlyToAdmins()
 	{
 		await DiscoverAsync(MacAddress, "192.168.1.10");
-		using HttpClient admin = await factory.CreateSignedInClientAsync();
+		using HttpClient admin          = await factory.CreateSignedInClientAsync();
 		using HttpClient operatorClient = await factory.CreateSignedInClientAsync(UserRole.Operator);
 
-		string adminHtml = await admin.GetStringAsync("/", CancellationToken);
+		string adminHtml    = await admin.GetStringAsync("/", CancellationToken);
 		string operatorHtml = await operatorClient.GetStringAsync("/", CancellationToken);
 
 		Assert.Contains("New device found", adminHtml);
@@ -69,7 +69,7 @@ public sealed class AddDeviceTests(AppFactory factory)
 		using HttpClient client = await factory.CreateSignedInClientAsync(role);
 
 		using HttpResponseMessage dialog = await client.GetAsync(Url, CancellationToken);
-		using HttpResponseMessage add = await AddAsync(client, Password);
+		using HttpResponseMessage add    = await AddAsync(client, Password);
 		using HttpResponseMessage ignore = await client.PostAsync($"{Url}/ignore", null, CancellationToken);
 
 		Assert.Equal(HttpStatusCode.Forbidden, dialog.StatusCode);
@@ -143,8 +143,8 @@ public sealed class AddDeviceTests(AppFactory factory)
 
 	private async Task DiscoverAsync(string macAddress, string ipAddress, bool needsPassword = true)
 	{
-		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-		var devices = scope.ServiceProvider.GetRequiredService<IDeviceCommands>();
+		await using AsyncServiceScope scope   = factory.Services.CreateAsyncScope();
+		var                           devices = scope.ServiceProvider.GetRequiredService<IDeviceCommands>();
 		await devices.SaveDiscoveredAsync(macAddress, ipAddress, "Plug S Gen3", needsPassword);
 	}
 }

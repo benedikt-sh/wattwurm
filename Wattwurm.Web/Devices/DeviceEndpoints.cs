@@ -29,7 +29,7 @@ internal static class DeviceEndpoints
 
 	private static async Task<IResult> ShowDevicesAsync(HttpContext context, IDeviceQueries devices)
 	{
-		bool isAdmin = context.User.IsInRole(nameof(UserRole.Admin));
+		bool                     isAdmin    = context.User.IsInRole(nameof(UserRole.Admin));
 		List<NewDeviceViewModel> newDevices = isAdmin ? await devices.ReadNewAsync() : [];
 
 		return Results.RazorSlice<Slices.Devices, DevicesModel>(
@@ -68,8 +68,8 @@ internal static class DeviceEndpoints
 			parsedNumber = value;
 		}
 
-		DeviceDetails details = new(name ?? "", DeviceIcons.Exists(icon) ? icon! : DeviceIcons.Default, parsedNumber);
-		AddDeviceResult result = await devices.AddAsync(macAddress, details, password, context.RequestAborted);
+		DeviceDetails   details = new(name ?? "", DeviceIcons.Exists(icon) ? icon! : DeviceIcons.Default, parsedNumber);
+		AddDeviceResult result  = await devices.AddAsync(macAddress, details, password, context.RequestAborted);
 
 		return result is AddDeviceResult.Added or AddDeviceResult.NotNew ? RefreshPage(context) : ShowError(result);
 	}

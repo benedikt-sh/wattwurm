@@ -25,8 +25,8 @@ public class DevicePasswordChecker
 		using ShellyClientFactory factory = new();
 		IShellyDevice device = factory.Create(new ShellyDeviceConfiguration
 		{
-			BaseUrl = $"http://{ipAddress}",
-			Password = string.IsNullOrEmpty(password) ? null : password,
+			BaseUrl        = $"http://{ipAddress}",
+			Password       = string.IsNullOrEmpty(password) ? null : password,
 			RequestTimeout = RequestTimeout
 		});
 

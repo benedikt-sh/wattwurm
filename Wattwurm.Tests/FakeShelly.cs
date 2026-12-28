@@ -23,7 +23,7 @@ public sealed partial class FakeShelly
 
 	private FakeShelly(WebApplication app, string? password)
 	{
-		_app = app;
+		_app      = app;
 		_password = password;
 	}
 
@@ -37,8 +37,8 @@ public sealed partial class FakeShelly
 		WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
 		builder.Logging.ClearProviders();
 		builder.WebHost.UseUrls("http://127.0.0.1:0");
-		FakeShelly shelly = new(builder.Build(), password);
-		string isProtected = password is null ? "false" : "true";
+		FakeShelly shelly      = new(builder.Build(), password);
+		string     isProtected = password is null ? "false" : "true";
 		shelly._app.MapGet(
 			"/rpc/Shelly.GetDeviceInfo",
 			() => Results.Text($$"""{"mac":"{{macAddress}}","auth_en":{{isProtected}}}""", "application/json"));
@@ -93,8 +93,8 @@ public sealed partial class FakeShelly
 				.FirstOrDefault(match => match.Groups["name"].Value == name)?.Groups["value"].Value ?? "";
 		}
 
-		string user = ComputeHash($"admin:{Realm}:{_password}");
-		string request = ComputeHash($"GET:{Get("uri")}");
+		string user     = ComputeHash($"admin:{Realm}:{_password}");
+		string request  = ComputeHash($"GET:{Get("uri")}");
 		string expected = ComputeHash($"{user}:{Get("nonce")}:{Get("nc")}:{Get("cnonce")}:{Get("qop")}:{request}");
 
 		return Get("username") == "admin" && Get("response") == expected;

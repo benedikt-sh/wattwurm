@@ -104,7 +104,7 @@ public sealed class DeviceServiceTests(PostgresFixture postgres)
 	public async Task AddAsync_CancelledDuringTheCheck_StoresNothing()
 	{
 		using CancellationTokenSource source = new();
-		await using FakeShelly shelly = await FakeShelly.StartAsync(MacAddress, Password);
+		await using FakeShelly        shelly = await FakeShelly.StartAsync(MacAddress, Password);
 		shelly.OnStatusRequest = source.CancelAsync;
 		await Commands.SaveDiscoveredAsync(MacAddress, shelly.Address, "Plug S Gen3", true);
 
