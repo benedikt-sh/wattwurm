@@ -8,6 +8,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="System.CommandLine" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Wattwurm.Api\Wattwurm.Api.csproj" />
 		<ProjectReference Include="..\Wattwurm.Web\Wattwurm.Web.csproj" />
 	</ItemGroup>
