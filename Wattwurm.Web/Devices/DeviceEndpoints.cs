@@ -14,8 +14,14 @@ using Wattwurm.Core.Users;
 
 namespace Wattwurm.Web.Devices;
 
+/// <summary>
+///		The endpoints for the device list and for adding devices.
+/// </summary>
 internal static class DeviceEndpoints
 {
+	/// <summary>
+	///		Maps the endpoints. Only admins can add and ignore devices.
+	/// </summary>
 	public static void MapDevices(this IEndpointRouteBuilder endpoints)
 	{
 		endpoints.MapGet("/", ShowDevicesAsync);
@@ -27,6 +33,9 @@ internal static class DeviceEndpoints
 		newDevices.MapPost("/ignore", IgnoreAsync);
 	}
 
+	/// <summary>
+	///		Shows the device list. New devices are only offered to admins.
+	/// </summary>
 	private static async Task<IResult> ShowDevicesAsync(HttpContext context, IDeviceQueries devices)
 	{
 		bool                     isAdmin    = context.User.IsInRole(nameof(UserRole.Admin));
@@ -36,6 +45,9 @@ internal static class DeviceEndpoints
 			new DevicesModel(newDevices, await devices.ReadAddedAsync()));
 	}
 
+	/// <summary>
+	///		Shows the dialog for adding a device.
+	/// </summary>
 	private static async Task<IResult> ShowAddDialogAsync(
 		string macAddress,
 		HttpContext context,
@@ -48,6 +60,9 @@ internal static class DeviceEndpoints
 			: Results.RazorSlice<Slices.AddDevice, NewDeviceViewModel>(device);
 	}
 
+	/// <summary>
+	///		Adds a device, or shows in the dialog why it cannot be added.
+	/// </summary>
 	private static async Task<IResult> AddAsync(
 		string macAddress,
 		[FromForm] string? name,
@@ -74,6 +89,9 @@ internal static class DeviceEndpoints
 		return result is AddDeviceResult.Added or AddDeviceResult.NotNew ? RefreshPage(context) : ShowError(result);
 	}
 
+	/// <summary>
+	///		Ignores a device, so that it is not offered again.
+	/// </summary>
 	private static async Task<IResult> IgnoreAsync(string macAddress, HttpContext context, IDeviceCommands devices)
 	{
 		await devices.IgnoreAsync(macAddress);
@@ -81,6 +99,9 @@ internal static class DeviceEndpoints
 		return RefreshPage(context);
 	}
 
+	/// <summary>
+	///		Creates the message for the dialog.
+	/// </summary>
 	private static IResult ShowError(AddDeviceResult result)
 	{
 		string message = result switch
@@ -94,6 +115,9 @@ internal static class DeviceEndpoints
 		return Results.RazorSlice<Slices.ErrorMessage, string>(message, StatusCodes.Status422UnprocessableEntity);
 	}
 
+	/// <summary>
+	///		Tells htmx to load the whole page again.
+	/// </summary>
 	private static IResult RefreshPage(HttpContext context)
 	{
 		context.Response.Headers["HX-Refresh"] = "true";

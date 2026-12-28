@@ -6,13 +6,18 @@ using Wattwurm.Core.Persistence.ViewModels;
 
 namespace Wattwurm.Core.Devices;
 
+/// <summary>
+///		Manages the devices.
+/// </summary>
 public class DeviceService(
 	IDeviceQueries deviceQueries,
 	IDeviceCommands deviceCommands,
 	DevicePasswordChecker passwordChecker,
 	DevicePasswordCipher passwordCipher)
 {
-	// The password is only stored after the device has accepted it. Cancelling stores nothing.
+	/// <summary>
+	///		Adds a new device. The password is only stored after the device has accepted it. Cancelling stores nothing.
+	/// </summary>
 	public async Task<AddDeviceResult> AddAsync(
 		string macAddress,
 		DeviceDetails details,

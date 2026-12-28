@@ -10,11 +10,19 @@ using ShellyRpc.Components.Shelly;
 
 namespace Wattwurm.Core.Devices;
 
+/// <summary>
+///		Checks passwords against the devices.
+/// </summary>
 public class DevicePasswordChecker
 {
-	// Higher than the default of one second, because the user waits for exactly this answer.
+	/// <summary>
+	///		Higher than the default of one second, because the user waits for exactly this answer.
+	/// </summary>
 	private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
 
+	/// <summary>
+	///		Asks the device whether it needs a password and accepts the given one.
+	/// </summary>
 	public async Task<PasswordCheck> CheckAsync(
 		string ipAddress,
 		string macAddress,

@@ -3,10 +3,19 @@ using System.Linq;
 
 namespace Wattwurm.Web.Devices;
 
+/// <summary>
+///		The icons that can be chosen for a device.
+/// </summary>
 internal static class DeviceIcons
 {
+	/// <summary>
+	///		The icon that is selected at first.
+	/// </summary>
 	public const string Default = "plug";
 
+	/// <summary>
+	///		All icons with their label, in the order in which they are shown.
+	/// </summary>
 	public static IReadOnlyList<(string Name, string Label)> All { get; } =
 	[
 		("server", "Server"),
@@ -39,6 +48,9 @@ internal static class DeviceIcons
 		("plug", "Plug")
 	];
 
+	/// <summary>
+	///		Checks whether an icon can be chosen.
+	/// </summary>
 	public static bool Exists(string? name)
 	{
 		return All.Any(icon => icon.Name == name);
