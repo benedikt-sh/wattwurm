@@ -5,8 +5,8 @@ using Wattwurm.Core.Users;
 namespace Wattwurm.Server.Commands;
 
 public class CreateAdminCommand(UserService users, IPrompt prompt)
+	: ICliCommand
 {
-	// Returns the exit code
 	public async Task<int> RunAsync()
 	{
 		string name     = prompt.AskText("Name");
