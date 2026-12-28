@@ -41,7 +41,10 @@ public class UserService(
 		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
 	}
 
-	// Returns the id of the user, or null for an unknown name and for a wrong password.
+	/// <summary>
+	///		Checks the name and the password of a user.
+	/// </summary>
+	/// <returns>The id of the user, or <c>null</c> for an unknown name and for a wrong password.</returns>
 	public async Task<int?> CheckPasswordAsync(string name, string password)
 	{
 		UserCredentialsViewModel? user = await userQueries.FindCredentialsAsync(name.Trim());

@@ -17,6 +17,9 @@ public static class ConfigFile
 	/// </summary>
 	private const int EncryptionKeyLength = 32;
 
+	/// <summary>
+	///		Used when <c>max_sessions_per_user</c> is not set.
+	/// </summary>
 	private const int DefaultMaxSessionsPerUser = 4;
 
 	/// <summary>

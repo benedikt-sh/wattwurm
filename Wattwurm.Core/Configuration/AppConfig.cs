@@ -17,6 +17,9 @@ public class AppConfig
 	/// </summary>
 	public required byte[] EncryptionKey { get; init; }
 
+	/// <summary>
+	///		How many sessions a user can have at the same time.
+	/// </summary>
 	public required int MaxSessionsPerUser { get; init; }
 
 	/// <summary>
