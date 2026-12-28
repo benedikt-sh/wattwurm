@@ -5,7 +5,7 @@
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/ibm-plex-sans": "5.3.1",
-    "@tabler/icons": "3.61.0",
+    "@tabler/icons": "3.62.0",
     "htmx.org": "4.0.2",
     "lucide-static": "1.96.0"
   }
