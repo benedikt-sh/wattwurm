@@ -9,7 +9,13 @@ namespace Wattwurm.Server.Commands;
 
 public static class CommandRunner
 {
-	// The attribute keeps the constructor of the command when the binary is trimmed.
+	/// <summary>
+	///		Applies new migrations and runs the command.
+	/// </summary>
+	/// <typeparam name="TCommand">
+	///		The command to run. The attribute keeps its constructor when the binary is trimmed.
+	/// </typeparam>
+	/// <returns>The exit code of the command.</returns>
 	public static async Task<int> RunAsync<
 		[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TCommand>(AppConfig config)
 		where TCommand : class, ICliCommand
