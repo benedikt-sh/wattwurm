@@ -1,10 +1,14 @@
 using System;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Wattwurm.Core;
 using Wattwurm.Core.Configuration;
 using Wattwurm.Core.Persistence;
@@ -30,6 +34,18 @@ public class Program
 
 			return 1;
 		}
+		catch (NpgsqlException exception)
+		{
+			await Console.Error.WriteLineAsync($"Database error. {exception.Message}");
+
+			return 1;
+		}
+		catch (Exception exception)
+		{
+			await Console.Error.WriteLineAsync($"Unexpected error. {exception}");
+
+			return 1;
+		}
 	}
 
 	private static string GetConfigPath(string[] arguments)
@@ -39,10 +55,26 @@ public class Program
 		return options["config"] ?? "config.yml";
 	}
 
+	// Kestrel would open the socket itself, but then the host logs a stack trace when the address is in use.
+	private static Socket OpenSocket(IPEndPoint address)
+	{
+		try
+		{
+			return SocketTransportOptions.CreateDefaultBoundListenSocket(address);
+		}
+		catch (SocketException exception)
+		{
+			throw new ConfigException($"Cannot listen on listen_address {address}. {exception.Message}", exception);
+		}
+	}
+
 	private static async Task RunServerAsync(string[] arguments, AppConfig config)
 	{
+		using Socket socket = OpenSocket(config.ListenAddress);
+
 		WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(arguments);
 		builder.WebHost.ConfigureKestrel(options => options.Listen(config.ListenAddress));
+		builder.Services.Configure<SocketTransportOptions>(options => options.CreateBoundListenSocket = _ => socket);
 		builder.Services.AddCore(config);
 		builder.Services.AddHealthChecks();
 
