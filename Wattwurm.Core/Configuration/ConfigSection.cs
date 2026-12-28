@@ -86,16 +86,29 @@ internal class ConfigSection(YamlMappingNode node, string filePath, string prefi
 	}
 
 	/// <summary>
+	///		Checks whether an optional setting has a value.
+	/// </summary>
+	public bool HasValue(string name)
+	{
+		return FindNode(name) is not null;
+	}
+
+	/// <summary>
 	///		Finds the node of a setting and checks that it has a value.
 	/// </summary>
 	private YamlNode GetNode(string name)
 	{
-		bool exists = node.Children.TryGetValue(new YamlScalarNode(name), out YamlNode? value);
-		if (!exists || value is null or YamlScalarNode { Value: null or "" })
-		{
-			throw CreateError(name, "is missing");
-		}
+		return FindNode(name) ?? throw CreateError(name, "is missing");
+	}
 
-		return value;
+	/// <summary>
+	///		Finds the node of a setting.
+	/// </summary>
+	/// <returns>The node, or <c>null</c> if the setting is missing or empty.</returns>
+	private YamlNode? FindNode(string name)
+	{
+		node.Children.TryGetValue(new YamlScalarNode(name), out YamlNode? value);
+
+		return value is YamlScalarNode { Value: null or "" } ? null : value;
 	}
 }

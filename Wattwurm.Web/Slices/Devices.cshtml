@@ -7,5 +7,5 @@
 	/// <summary>
 	///		The values for the layout.
 	/// </summary>
-	public LayoutModel LayoutModel => new("Devices");
+	public LayoutModel LayoutModel => new("Devices", HttpContext?.User);
 }

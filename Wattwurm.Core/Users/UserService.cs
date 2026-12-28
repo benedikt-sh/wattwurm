@@ -1,13 +1,18 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Wattwurm.Core.Persistence.Commands;
+using Wattwurm.Core.Persistence.Queries;
+using Wattwurm.Core.Persistence.ViewModels;
 
 namespace Wattwurm.Core.Users;
 
 /// <summary>
 ///		Manages the users of the app.
 /// </summary>
-public class UserService(IUserCommands userCommands, IPasswordHasher<string> passwordHasher)
+public class UserService(
+	IUserQueries userQueries,
+	IUserCommands userCommands,
+	IPasswordHasher<string> passwordHasher)
 {
 	/// <summary>
 	///		The minimum number of characters in a password.
@@ -34,5 +39,25 @@ public class UserService(IUserCommands userCommands, IPasswordHasher<string> pas
 		int    createdUsers = await userCommands.CreateAsync(trimmedName, passwordHash, role);
 
 		return createdUsers == 1 ? CreateUserResult.Created : CreateUserResult.NameTaken;
+	}
+
+	/// <summary>
+	///		Checks the name and the password of a user.
+	/// </summary>
+	/// <returns>The id of the user, or <c>null</c> for an unknown name and for a wrong password.</returns>
+	public async Task<int?> CheckPasswordAsync(string name, string password)
+	{
+		UserCredentialsViewModel? user = await userQueries.FindCredentialsAsync(name.Trim());
+		if (user is null)
+		{
+			// Takes as long as checking a password, so that the response time does not reveal which names exist.
+			passwordHasher.HashPassword(name, password);
+
+			return null;
+		}
+
+		PasswordVerificationResult result = passwordHasher.VerifyHashedPassword(name, user.PasswordHash, password);
+
+		return result == PasswordVerificationResult.Failed ? null : user.Id;
 	}
 }

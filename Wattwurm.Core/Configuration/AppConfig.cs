@@ -18,6 +18,11 @@ public class AppConfig
 	public required byte[] EncryptionKey { get; init; }
 
 	/// <summary>
+	///		How many sessions a user can have at the same time.
+	/// </summary>
+	public required int MaxSessionsPerUser { get; init; }
+
+	/// <summary>
 	///		The connection to Postgres.
 	/// </summary>
 	public required DatabaseConfig Database { get; init; }

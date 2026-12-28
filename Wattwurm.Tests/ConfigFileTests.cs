@@ -74,6 +74,25 @@ public class ConfigFileTests
 		Assert.DoesNotContain(key, message);
 	}
 
+	[Theory]
+	[InlineData("", 4)]
+	[InlineData("max_sessions_per_user:", 4)]
+	[InlineData("max_sessions_per_user: 1", 1)]
+	public void Read_MaxSessionsPerUser_IsOptional(string line, int expected)
+	{
+		Assert.Equal(expected, Read($"{line}\n{TestConfig.Content}").MaxSessionsPerUser);
+	}
+
+	[Theory]
+	[InlineData("0")]
+	[InlineData("many")]
+	public void Read_InvalidMaxSessionsPerUser_NamesTheSetting(string value)
+	{
+		string message = ReadError($"max_sessions_per_user: {value}\n{TestConfig.Content}");
+
+		Assert.EndsWith(": max_sessions_per_user has to be a number from 1 to 100", message);
+	}
+
 	[Fact]
 	public void Read_EmptySubnets_ReturnsNoSubnets()
 	{

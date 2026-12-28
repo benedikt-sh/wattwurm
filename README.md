@@ -12,6 +12,15 @@ Unofficial self-hosted, web-based management tool for Shelly Gen2 and newer devi
 
 Not affiliated with or endorsed by Shelly Group.
 
+## Reverse proxy
+
+The proxy has to pass the original `Host` header, otherwise signing in over HTTP is rejected with 403. With HTTPS it also has to set `X-Forwarded-Proto`, so that the session cookie is only sent encrypted. For nginx:
+
+```nginx
+proxy_set_header Host $http_host;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
 ## Development
 
 Needs the .NET SDK from `global.json`, Node.js, pnpm and Docker. The tests start their own Postgres in a container.

@@ -1,0 +1,24 @@
+@using System.Security.Claims
+@inherits RazorSlice<ClaimsPrincipal>
+<button class="account" popovertarget="account-menu" title="Signed in as @RoleName">@WebAssets.Icon(RoleIcon) @Model.Identity?.Name</button>
+<div class="menu" id="account-menu" popover>
+	<form method="post" action="@SignInEndpoints.SignOutPath">
+		<button>Sign out</button>
+	</form>
+</div>
+@functions {
+	/// <summary>
+	///		The role of the user in lower case.
+	/// </summary>
+	private string RoleName => Model.FindFirstValue(ClaimTypes.Role)?.ToLowerInvariant() ?? "";
+
+	/// <summary>
+	///		The icon for the role.
+	/// </summary>
+	private string RoleIcon => RoleName switch
+	{
+		"admin" => "user-shield",
+		"operator" => "user-cog",
+		_ => "user"
+	};
+}
