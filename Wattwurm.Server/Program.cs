@@ -107,6 +107,9 @@ public class Program
 		await app.RunAsync();
 	}
 
+	/// <summary>
+	///		Logs a warning if the encryption key does not match the stored device passwords.
+	/// </summary>
 	private static async Task WarnAboutUnreadablePasswordsAsync(WebApplication app)
 	{
 		await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
