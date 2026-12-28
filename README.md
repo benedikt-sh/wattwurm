@@ -20,18 +20,6 @@ Needs the .NET SDK from `global.json`, Node.js, pnpm and Docker. The tests start
 pnpm install
 ```
 
-Start a Postgres for the app:
-
-```bash
-docker run \
-	--detach \
-	--name wattwurm-postgres \
-	--publish 127.0.0.1:5432:5432 \
-	--env POSTGRES_USER=wattwurm \
-	--env POSTGRES_PASSWORD=wattwurm \
-	postgres:17-alpine
-```
-
 Copy the example config and replace the placeholders. The app reads `config.yml` from the working directory, `--config <path>` selects another file.
 
 ```bash
