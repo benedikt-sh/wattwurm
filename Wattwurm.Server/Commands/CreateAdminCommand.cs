@@ -11,7 +11,7 @@ public class CreateAdminCommand(UserService users, IPrompt prompt)
 	// Returns the exit code
 	public async Task<int> RunAsync()
 	{
-		string name = prompt.AskText("Name");
+		string name     = prompt.AskText("Name");
 		string password = prompt.AskSecret($"Password (at least {UserService.MinimumPasswordLength} characters)");
 		if (password != prompt.AskSecret("Repeat password"))
 		{

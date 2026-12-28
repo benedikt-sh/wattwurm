@@ -130,6 +130,10 @@ resharper_blank_lines_around_single_line_auto_property = 1
 # One blank line before return, throw, break and continue
 resharper_blank_lines_before_control_transfer_statements = 1
 
+# Align the equals signs of consecutive assignments and variables
+resharper_int_align_assignments = true
+resharper_int_align_variables = true
+
 # Var preferences mirrored for ReSharper's own engine
 resharper_use_var_when_evident = true
 resharper_suggest_var_or_type_built_in_types = use_explicit_type
