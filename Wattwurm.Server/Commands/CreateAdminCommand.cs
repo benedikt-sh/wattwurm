@@ -7,6 +7,7 @@ namespace Wattwurm.Server.Commands;
 public class CreateAdminCommand(UserService users, IPrompt prompt)
 	: ICliCommand
 {
+	/// <inheritdoc />
 	public async Task<int> RunAsync()
 	{
 		string name     = prompt.AskText("Name");
