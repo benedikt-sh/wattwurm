@@ -34,7 +34,7 @@ public class AppFactory(PostgresFixture postgres)
 	public async Task CreateUserAsync()
 	{
 		await using AsyncServiceScope scope = Services.CreateAsyncScope();
-		UserService users = scope.ServiceProvider.GetRequiredService<UserService>();
+		UserService                   users = scope.ServiceProvider.GetRequiredService<UserService>();
 		await users.CreateAsync(UserName, Password, UserRole.Admin);
 	}
 

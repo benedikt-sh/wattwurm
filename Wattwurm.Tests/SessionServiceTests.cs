@@ -52,7 +52,7 @@ public sealed class SessionServiceTests(PostgresFixture postgres)
 		string token = await Sessions.CreateAsync(_userId);
 		await _database.ExecuteAsync("UPDATE sessions SET \"ExpiresAt\" = now() + interval '1 minute'");
 
-		Session? first = await Sessions.FindAsync(token);
+		Session? first  = await Sessions.FindAsync(token);
 		Session? second = await Sessions.FindAsync(token);
 
 		Assert.True(first?.IsExtended);
@@ -66,7 +66,7 @@ public sealed class SessionServiceTests(PostgresFixture postgres)
 	public async Task DeleteAsync_DeletesOnlyThisSession()
 	{
 		string deletedToken = await Sessions.CreateAsync(_userId);
-		string otherToken = await Sessions.CreateAsync(_userId);
+		string otherToken   = await Sessions.CreateAsync(_userId);
 
 		await Sessions.DeleteAsync(deletedToken);
 
@@ -91,8 +91,8 @@ public sealed class SessionServiceTests(PostgresFixture postgres)
 		var users = _database.Get<UserService>();
 		await users.CreateAsync("berta", Password, UserRole.Viewer);
 		string otherUser = await Sessions.CreateAsync((await users.CheckPasswordAsync("berta", Password))!.Value);
-		string first = await Sessions.CreateAsync(_userId);
-		string second = await Sessions.CreateAsync(_userId);
+		string first     = await Sessions.CreateAsync(_userId);
+		string second    = await Sessions.CreateAsync(_userId);
 		await _database.ExecuteAsync("UPDATE sessions SET \"ExpiresAt\" = \"ExpiresAt\" - interval '2 days'");
 		await Sessions.FindAsync(first);
 

@@ -25,7 +25,7 @@
 	function togglePassword(button) {
 		const input = button.form.elements.password;
 		const isHidden = input.type === "password";
-		input.type = isHidden ? "text" : "password";
+		input.type   = isHidden ? "text" : "password";
 		button.title = button.ariaLabel = isHidden ? "Hide password" : "Show password";
 	}
 </script>

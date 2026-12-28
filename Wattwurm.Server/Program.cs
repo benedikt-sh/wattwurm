@@ -20,7 +20,7 @@ public class Program
 		try
 		{
 			CommandLine commandLine = CommandLine.Parse(arguments);
-			AppConfig config = ConfigFile.Read(commandLine.ConfigPath);
+			AppConfig   config      = ConfigFile.Read(commandLine.ConfigPath);
 			if (commandLine.Command == CreateAdminCommand.Name)
 			{
 				return await CreateAdminAsync(config);

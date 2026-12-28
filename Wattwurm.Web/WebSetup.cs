@@ -39,8 +39,8 @@ public static class WebSetup
 	// ASP.NET Core only checks endpoints with form parameters on its own.
 	private static async Task RejectCrossOriginRequestsAsync(HttpContext context, RequestDelegate next)
 	{
-		ICsrfProtection protection = context.RequestServices.GetRequiredService<ICsrfProtection>();
-		CsrfProtectionResult result = await protection.ValidateAsync(context);
+		ICsrfProtection      protection = context.RequestServices.GetRequiredService<ICsrfProtection>();
+		CsrfProtectionResult result     = await protection.ValidateAsync(context);
 		if (!result.IsAllowed)
 		{
 			context.Response.StatusCode = StatusCodes.Status403Forbidden;
