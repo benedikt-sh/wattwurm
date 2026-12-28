@@ -18,8 +18,15 @@ using Wattwurm.Web;
 
 namespace Wattwurm.Server;
 
+/// <summary>
+///		The entry point of the app.
+/// </summary>
 public class Program
 {
+	/// <summary>
+	///		Runs the command line and reports all errors.
+	/// </summary>
+	/// <returns>The exit code, 0 for success.</returns>
 	public static async Task<int> Main(string[] arguments)
 	{
 		// Exceptions are reported below, and ASP.NET Core shuts down on its own.
@@ -54,7 +61,10 @@ public class Program
 		}
 	}
 
-	// Kestrel would open the socket itself, but then the host logs a stack trace when the address is in use.
+	/// <summary>
+	///		Opens the socket for the web interface.
+	///		Kestrel would open it itself, but then the host logs a stack trace when the address is in use.
+	/// </summary>
 	private static Socket OpenSocket(IPEndPoint address)
 	{
 		try
@@ -67,6 +77,9 @@ public class Program
 		}
 	}
 
+	/// <summary>
+	///		Applies new migrations and runs the web server until the app is stopped.
+	/// </summary>
 	private static async Task RunServerAsync(string[] arguments, AppConfig config)
 	{
 		using Socket socket = OpenSocket(config.ListenAddress);

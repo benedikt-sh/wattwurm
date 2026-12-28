@@ -4,6 +4,9 @@ using Wattwurm.Core.Users;
 
 namespace Wattwurm.Server.Commands;
 
+/// <summary>
+///		Asks for a name and a password and creates an admin.
+/// </summary>
 public class CreateAdminCommand(UserService users, IPrompt prompt)
 	: ICliCommand
 {
@@ -35,6 +38,10 @@ public class CreateAdminCommand(UserService users, IPrompt prompt)
 		}
 	}
 
+	/// <summary>
+	///		Writes the message to the error output.
+	/// </summary>
+	/// <returns>The exit code for a failure.</returns>
 	private static async Task<int> FailAsync(string message)
 	{
 		await Console.Error.WriteLineAsync(message);

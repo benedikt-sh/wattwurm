@@ -7,6 +7,9 @@ using Wattwurm.Core.Persistence.Migrations;
 
 namespace Wattwurm.Server.Commands;
 
+/// <summary>
+///		Runs commands with the services they need.
+/// </summary>
 public static class CommandRunner
 {
 	/// <summary>

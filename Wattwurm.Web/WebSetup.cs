@@ -9,6 +9,9 @@ using Wattwurm.Web.Authentication;
 
 namespace Wattwurm.Web;
 
+/// <summary>
+///		Adds the web interface to the app.
+/// </summary>
 public static class WebSetup
 {
 	public static void AddWeb(this IServiceCollection services)
@@ -24,6 +27,9 @@ public static class WebSetup
 		});
 	}
 
+	/// <summary>
+	///		Maps the static files and pages.
+	/// </summary>
 	public static void MapWeb(this WebApplication app)
 	{
 		// Everything after the static files needs a session, unless the endpoint allows anonymous access.

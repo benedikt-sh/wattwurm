@@ -6,6 +6,9 @@
 		<Nullable>enable</Nullable>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<IsAotCompatible>true</IsAotCompatible>
+		<!-- Only turned on so that the build fails when XML documentation is missing. -->
+		<GenerateDocumentationFile Condition="'$(MSBuildProjectName)' != 'Wattwurm.Tests'">true</GenerateDocumentationFile>
+		<PublishDocumentationFiles>false</PublishDocumentationFiles>
 		<!-- Only on by default in projects with PublishAot. Endpoints in class libraries fail at runtime without it. -->
 		<EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
 	</PropertyGroup>
