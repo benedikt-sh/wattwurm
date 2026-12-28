@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.CommandLine;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
@@ -22,22 +23,22 @@ namespace Wattwurm.Server;
 
 public class Program
 {
+	// Read by ASP.NET Core
+	private static readonly string[] HostOptions = ["--environment", "--contentRoot", "--applicationName"];
+
 	public static async Task<int> Main(string[] arguments)
 	{
+		// Exceptions are reported below, and ASP.NET Core shuts down on its own.
+		InvocationConfiguration invocation = new()
+		{
+			EnableDefaultExceptionHandler = false,
+			ProcessTerminationTimeout     = null
+		};
 		try
 		{
-			CommandLine commandLine = CommandLine.Parse(arguments);
-			AppConfig   config      = ConfigFile.Read(commandLine.ConfigPath);
-			if (commandLine.Command == CreateAdminCommand.Name)
-			{
-				return await CreateAdminAsync(config);
-			}
-
-			await RunServerAsync(arguments, config);
-
-			return 0;
+			return await CreateRootCommand(arguments).Parse(arguments).InvokeAsync(invocation);
 		}
-		catch (Exception exception) when (exception is CommandLineException or ConfigException or DatabaseException)
+		catch (Exception exception) when (exception is ConfigException or DatabaseException)
 		{
 			await Console.Error.WriteLineAsync(exception.Message);
 
@@ -55,6 +56,37 @@ public class Program
 
 			return 1;
 		}
+	}
+
+	private static RootCommand CreateRootCommand(string[] arguments)
+	{
+		Option<string> configOption = new("--config")
+		{
+			Description         = "Path of the config file",
+			DefaultValueFactory = _ => "config.yml",
+			Recursive           = true
+		};
+
+		Command createAdmin = new("create-admin", "Create an admin");
+		createAdmin.SetAction((result, _) => CreateAdminAsync(ConfigFile.Read(result.GetRequiredValue(configOption))));
+
+		RootCommand root = new("Start the server")
+		{
+			configOption,
+			createAdmin
+		};
+		foreach (string name in HostOptions)
+		{
+			root.Add(new Option<string>(name)
+			{
+				Hidden = true
+			});
+		}
+
+		root.SetAction((result, _) =>
+			RunServerAsync(arguments, ConfigFile.Read(result.GetRequiredValue(configOption))));
+
+		return root;
 	}
 
 	private static async Task<int> CreateAdminAsync(AppConfig config)
