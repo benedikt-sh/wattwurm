@@ -14,7 +14,7 @@ Not affiliated with or endorsed by Shelly Group.
 
 ## Development
 
-Needs the .NET SDK from `global.json`, Node.js and pnpm.
+Needs the .NET SDK from `global.json`, Node.js, pnpm and Docker. The tests start their own Postgres in a container.
 
 ```bash
 pnpm install
