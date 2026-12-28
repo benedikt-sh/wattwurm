@@ -21,8 +21,8 @@ public static class ConfigFile
 		{
 			ListenAddress = GetEndPoint(root, "listen_address"),
 			EncryptionKey = GetEncryptionKey(root, "encryption_key"),
-			Database = GetDatabase(root.GetSection("database")),
-			Discovery = GetDiscovery(root.GetSection("discovery"))
+			Database      = GetDatabase(root.GetSection("database")),
+			Discovery     = GetDiscovery(root.GetSection("discovery"))
 		};
 	}
 
@@ -30,10 +30,10 @@ public static class ConfigFile
 	{
 		return new DatabaseConfig
 		{
-			Host = section.GetText("host"),
-			Port = section.GetNumber("port", 1, IPEndPoint.MaxPort),
-			Name = section.GetText("name"),
-			User = section.GetText("user"),
+			Host     = section.GetText("host"),
+			Port     = section.GetNumber("port", 1, IPEndPoint.MaxPort),
+			Name     = section.GetText("name"),
+			User     = section.GetText("user"),
 			Password = section.GetText("password")
 		};
 	}
@@ -42,8 +42,8 @@ public static class ConfigFile
 	{
 		return new DiscoveryConfig
 		{
-			Mdns = section.GetBoolean("mdns"),
-			Subnets = GetSubnets(section, "subnets"),
+			Mdns     = section.GetBoolean("mdns"),
+			Subnets  = GetSubnets(section, "subnets"),
 			Interval = TimeSpan.FromMinutes(section.GetNumber("interval_minutes", 1, MinutesPerDay))
 		};
 	}
@@ -92,8 +92,8 @@ public static class ConfigFile
 
 	private static byte[] GetEncryptionKey(ConfigSection section, string name)
 	{
-		byte[] key = new byte[EncryptionKeyLength];
-		bool isBase64 = Convert.TryFromBase64String(section.GetText(name), key, out int length);
+		byte[] key      = new byte[EncryptionKeyLength];
+		bool   isBase64 = Convert.TryFromBase64String(section.GetText(name), key, out int length);
 		if (!isBase64 || length != EncryptionKeyLength)
 		{
 			throw section.CreateError(name, $"has to be {EncryptionKeyLength} bytes, Base64 encoded");
