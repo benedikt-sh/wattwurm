@@ -9,9 +9,6 @@ namespace Wattwurm.Core.Persistence.Migrations;
 
 public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migrations)
 {
-	// Any constant works, it only has to be the same for all instances of the app.
-	private const long LockId = 7_239_550_163;
-
 	private const int NoTimeout = 0;
 
 	// Runs all new migrations in one transaction, so a failure leaves the database as it was before the start.
@@ -51,17 +48,13 @@ public class Migrator(NpgsqlDataSource dataSource, IReadOnlyList<Migration> migr
 	{
 		await connection.ExecuteAsync(
 			"""
-			SELECT pg_advisory_xact_lock(@LockId);
+			SELECT pg_advisory_xact_lock(hashtext('wattwurm_migrations'));
 
 			CREATE TABLE IF NOT EXISTS schema_migrations (
 				"Name" text PRIMARY KEY,
 				"AppliedAt" timestamptz NOT NULL DEFAULT now()
 			);
 			""",
-			new
-			{
-				LockId
-			},
 			commandTimeout: NoTimeout);
 
 		return (await connection.QueryAsync<string>("""SELECT "Name" FROM schema_migrations""")).ToHashSet();
