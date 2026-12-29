@@ -70,6 +70,7 @@ public class DevicePasswordCipher(byte[] key)
 		}
 		catch (AuthenticationTagMismatchException)
 		{
+			// Thrown when the tag does not match: the key or the MAC address is wrong, or the value was changed.
 			return null;
 		}
 
