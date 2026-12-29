@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.CommandLine;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
@@ -11,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 using Wattwurm.Core;
 using Wattwurm.Core.Configuration;
+using Wattwurm.Core.Devices;
 using Wattwurm.Core.Persistence;
 using Wattwurm.Core.Persistence.Migrations;
 using Wattwurm.Server.Commands;
@@ -100,6 +103,26 @@ public class Program
 			app.Logger.LogInformation("Applied migration {Migration}", migration);
 		}
 
+		await WarnAboutUnreadablePasswordsAsync(app);
 		await app.RunAsync();
+	}
+
+	/// <summary>
+	///		Logs a warning if the encryption key does not match the stored device passwords.
+	/// </summary>
+	private static async Task WarnAboutUnreadablePasswordsAsync(WebApplication app)
+	{
+		await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+
+		DevicePasswordService passwordService = scope.ServiceProvider.GetRequiredService<DevicePasswordService>();
+
+		Dictionary<string, string?> passwords           = await passwordService.ReadAllAsync();
+		int                         unreadablePasswords = passwords.Values.Count(password => password is null);
+		if (unreadablePasswords > 0)
+		{
+			app.Logger.LogWarning(
+				"{Count} stored device passwords are unreadable, encryption_key is not the key they were stored with",
+				unreadablePasswords);
+		}
 	}
 }
