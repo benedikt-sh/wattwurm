@@ -11,17 +11,17 @@ namespace Wattwurm.Core.Devices;
 public class DevicePasswordCipher(byte[] key)
 {
 	/// <summary>
-	///		The length of the nonce in bytes.
+	///		The length of the nonce, 12 bytes.
 	/// </summary>
 	private static readonly int NonceLength = AesGcm.NonceByteSizes.MaxSize;
 
 	/// <summary>
-	///		The length of the authentication tag in bytes.
+	///		The length of the authentication tag, 16 bytes.
 	/// </summary>
 	private static readonly int TagLength = AesGcm.TagByteSizes.MaxSize;
 
 	/// <summary>
-	///		The number of bytes before the encrypted password.
+	///		The length of the nonce and the tag together, 28 bytes. The encrypted password follows after them.
 	/// </summary>
 	private static readonly int HeaderLength = NonceLength + TagLength;
 
