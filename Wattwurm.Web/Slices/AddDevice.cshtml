@@ -1,0 +1,39 @@
+@inherits RazorSlice<NewDeviceViewModel>
+<dialog aria-labelledby="add-device">
+	<h2 id="add-device">Add device</h2>
+	<p class="facts"><span>@Model.Model</span> <span class="mono">@Model.IpAddress</span> <span class="mono">@Model.MacAddress</span></p>
+	<form hx-post="/devices/new/@Model.MacAddress/add" hx-target="#add-device-error" hx-disable="find .primary">
+		<div class="naming">
+			<span class="tile device-icon" data-icon-preview aria-hidden="true">@WebAssets.Icon(DeviceIcons.Default)<small></small></span>
+			<label>
+				Name
+				<input name="name" maxlength="@DeviceDetails.MaxNameLength" autocomplete="off" placeholder="Prod server" required autofocus>
+			</label>
+			<label class="number">
+				Number
+				<input name="number" inputmode="numeric" maxlength="2" pattern="[0-9]*" autocomplete="off" placeholder="None">
+			</label>
+		</div>
+		<div>
+			@if (Model.NeedsPassword)
+			{
+				@(await RenderPartialAsync(Wattwurm.Web.Slices.PasswordField.Create(new PasswordFieldModel("Device password", "new-password"))))
+				<p class="hint">The one set on the device. wattwurm stores it encrypted.</p>
+			}
+			<div id="add-device-error"></div>
+		</div>
+		<fieldset>
+			<legend>Icon</legend>
+			<div class="icons">
+				@foreach ((string name, string label) in DeviceIcons.All)
+				{
+					<label title="@label"><input type="radio" name="icon" value="@name" aria-label="@label" checked="@(name == DeviceIcons.Default)">@WebAssets.Icon(name)</label>
+				}
+			</div>
+		</fieldset>
+		<div class="actions">
+			<button type="button" data-close-dialog>Cancel</button>
+			<button class="primary"><span class="idle">Add device</span><span class="busy">Checking</span></button>
+		</div>
+	</form>
+</dialog>

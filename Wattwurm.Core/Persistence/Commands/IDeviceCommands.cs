@@ -17,4 +17,16 @@ public interface IDeviceCommands
 	/// <param name="needsPassword">Whether the device is protected with a password.</param>
 	/// <returns>The number of affected rows.</returns>
 	Task<int> SaveDiscoveredAsync(string macAddress, string? ipAddress, string model, bool needsPassword);
+
+	/// <summary>
+	///		Turns a new device into an added one.
+	/// </summary>
+	/// <returns>The number of affected rows, 0 if there is no new device with this MAC address.</returns>
+	Task<int> AddAsync(string macAddress, string name, string icon, int? number, byte[]? encryptedPassword);
+
+	/// <summary>
+	///		Ignores a new device, so that it is not offered again.
+	/// </summary>
+	/// <returns>The number of affected rows, 0 if there is no new device with this MAC address.</returns>
+	Task<int> IgnoreAsync(string macAddress);
 }

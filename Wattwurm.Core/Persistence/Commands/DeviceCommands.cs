@@ -29,4 +29,46 @@ public class DeviceCommands(IDbConnection dbConnection)
 			}
 		);
 	}
+
+	/// <inheritdoc />
+	public async Task<int> AddAsync(
+		string macAddress,
+		string name,
+		string icon,
+		int? number,
+		byte[]? encryptedPassword
+	)
+	{
+		return await dbConnection.ExecuteAsync(
+			"""
+			UPDATE devices
+			SET "Status" = 'added',
+			    "Name" = @name,
+			    "Icon" = @icon,
+			    "Number" = @number,
+			    "EncryptedPassword" = @encryptedPassword
+			WHERE "MacAddress" = @macAddress AND "Status" = 'new'
+			""",
+			new
+			{
+				macAddress,
+				name,
+				icon,
+				number,
+				encryptedPassword
+			}
+		);
+	}
+
+	/// <inheritdoc />
+	public async Task<int> IgnoreAsync(string macAddress)
+	{
+		return await dbConnection.ExecuteAsync(
+			"""UPDATE devices SET "Status" = 'ignored' WHERE "MacAddress" = @macAddress AND "Status" = 'new'""",
+			new
+			{
+				macAddress
+			}
+		);
+	}
 }

@@ -10,6 +10,7 @@
 		<PackageReference Include="Dapper.AOT" />
 		<PackageReference Include="Microsoft.Extensions.Identity.Core" />
 		<PackageReference Include="Npgsql" />
+		<PackageReference Include="ShellyRpc" />
 		<PackageReference Include="YamlDotNet" />
 	</ItemGroup>
 

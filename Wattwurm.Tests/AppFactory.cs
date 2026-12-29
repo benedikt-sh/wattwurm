@@ -19,23 +19,24 @@ public class AppFactory(PostgresFixture postgres)
 
 	private readonly TestConfig _config = new(TestConfig.CreateContent(postgres.CreateDatabase()));
 
-	public async Task<HttpClient> CreateSignedInClientAsync()
+	public async Task<HttpClient> CreateSignedInClientAsync(UserRole role = UserRole.Admin)
 	{
-		await CreateUserAsync();
+		string userName = role == UserRole.Admin ? UserName : role.ToString();
+		await CreateUserAsync(userName, role);
 		HttpClient client = CreateClient(new WebApplicationFactoryClientOptions
 		{
 			AllowAutoRedirect = false
 		});
-		using HttpResponseMessage response = await SignInAsync(client, UserName, Password);
+		using HttpResponseMessage response = await SignInAsync(client, userName, Password);
 
 		return client;
 	}
 
-	public async Task CreateUserAsync()
+	public async Task CreateUserAsync(string name = UserName, UserRole role = UserRole.Admin)
 	{
 		await using AsyncServiceScope scope = Services.CreateAsyncScope();
 		UserService                   users = scope.ServiceProvider.GetRequiredService<UserService>();
-		await users.CreateAsync(UserName, Password, UserRole.Admin);
+		await users.CreateAsync(name, Password, role);
 	}
 
 	public static async Task<HttpResponseMessage> SignInAsync(HttpClient client, string name, string password)

@@ -1,0 +1,2 @@
+@inherits RazorSlice<CopyButtonModel>
+<button type="button" class="copy" data-copy="@Model.Value" aria-label="Copy @Model.Label @Model.Value" title="Copy @Model.Label"><span class="mono">@Model.Value</span>@WebAssets.Icon("copy")@WebAssets.Icon("check")</button>

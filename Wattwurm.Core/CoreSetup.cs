@@ -47,6 +47,8 @@ public static class CoreSetup
 		services.AddScoped<IDeviceCommands, DeviceCommands>();
 		services.AddSingleton(new DevicePasswordCipher(config.EncryptionKey));
 		services.AddScoped<DevicePasswordService>();
+		services.AddSingleton<DevicePasswordChecker>();
+		services.AddScoped<DeviceService>();
 		services.AddScoped<UserService>();
 		services.AddScoped<SessionService>();
 	}

@@ -1,0 +1,28 @@
+@inherits RazorSlice<List<NewDeviceViewModel>>
+<section class="card notice" aria-labelledby="new-devices">
+	<h2 id="new-devices">@Title</h2>
+	@foreach (NewDeviceViewModel device in Model)
+	{
+		<div class="new-device">
+			<p class="model">@WebAssets.Icon("plug") @device.Model</p>
+			<div class="addresses">
+				@if (device.IpAddress is not null)
+				{
+					@(await RenderPartialAsync(Wattwurm.Web.Slices.CopyButton.Create(new CopyButtonModel("IP address", device.IpAddress))))
+				}
+				@(await RenderPartialAsync(Wattwurm.Web.Slices.CopyButton.Create(new CopyButtonModel("MAC address", device.MacAddress))))
+			</div>
+			<div class="actions">
+				<button class="quiet" hx-post="/devices/new/@device.MacAddress/ignore" aria-label="Ignore @device.Model @device.MacAddress">Ignore</button>
+				<button class="primary" hx-get="/devices/new/@device.MacAddress" hx-target="#dialog" aria-label="Add device @device.Model @device.MacAddress">Add device</button>
+			</div>
+		</div>
+	}
+</section>
+<div id="dialog"></div>
+@functions {
+	/// <summary>
+	///		The title of the card.
+	/// </summary>
+	private string Title => Model.Count == 1 ? "New device found" : $"{Model.Count} new devices found";
+}

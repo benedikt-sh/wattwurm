@@ -1,8 +1,25 @@
+@inherits RazorSlice<DevicesModel>
 @implements IUsesLayout<Wattwurm.Web.Slices.LayoutSlice, LayoutModel>
+@if (Model.NewDevices.Count > 0)
+{
+	@(await RenderPartialAsync(Wattwurm.Web.Slices.NewDevices.Create(Model.NewDevices)))
+}
 <div class="intro">
 	<h1>Devices</h1>
 </div>
-<p class="card empty">@WebAssets.Icon("plug") No devices yet</p>
+@if (Model.Devices.Count == 0)
+{
+	<p class="card empty">@WebAssets.Icon("plug") No devices yet</p>
+}
+else
+{
+	<ul class="card devices">
+		@foreach (DeviceViewModel device in Model.Devices)
+		{
+			<li><span class="device-icon">@WebAssets.Icon(device.Icon)<small>@device.Number</small></span> @device.Name</li>
+		}
+	</ul>
+}
 @functions {
 	/// <summary>
 	///		The values for the layout.
