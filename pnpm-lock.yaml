@@ -213,8 +213,8 @@ importers:
   .:
     dependencies:
       '@fontsource/ibm-plex-mono':
-        specifier: 6.0.0
-        version: 6.0.0
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/ibm-plex-sans':
         specifier: 6.0.0
         version: 6.0.0
@@ -230,8 +230,8 @@ importers:
 
 packages:
 
-  '@fontsource/ibm-plex-mono@6.0.0':
-    resolution: {integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==}
+  '@fontsource/ibm-plex-mono@6.0.1':
+    resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
 
   '@fontsource/ibm-plex-sans@6.0.0':
     resolution: {integrity: sha512-L8r1xxGj/CtzvHP8wpyJlubDdzG34PE1cK9gjxedSpHmm1GEqUduYEDMSNCjClqUNqIq3sZil40djT9ZItIB3w==}
@@ -248,7 +248,7 @@ packages:
 
 snapshots:
 
-  '@fontsource/ibm-plex-mono@6.0.0': {}
+  '@fontsource/ibm-plex-mono@6.0.1': {}
 
   '@fontsource/ibm-plex-sans@6.0.0': {}
 
