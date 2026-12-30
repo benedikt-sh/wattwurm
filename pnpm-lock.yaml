@@ -216,8 +216,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource/ibm-plex-sans':
-        specifier: 6.0.0
-        version: 6.0.0
+        specifier: 6.0.1
+        version: 6.0.1
       '@tabler/icons':
         specifier: 3.62.0
         version: 3.62.0
@@ -233,8 +233,8 @@ packages:
   '@fontsource/ibm-plex-mono@6.0.0':
     resolution: {integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==}
 
-  '@fontsource/ibm-plex-sans@6.0.0':
-    resolution: {integrity: sha512-L8r1xxGj/CtzvHP8wpyJlubDdzG34PE1cK9gjxedSpHmm1GEqUduYEDMSNCjClqUNqIq3sZil40djT9ZItIB3w==}
+  '@fontsource/ibm-plex-sans@6.0.1':
+    resolution: {integrity: sha512-wTPzf1m8ZlElMjLSAC3MC7pG/uc08PmPVh7GOzvPD7JnzCbquYXCs+UBBN5eFHd603awNg5doO+W9ketYUh6pQ==}
 
   '@tabler/icons@3.62.0':
     resolution: {integrity: sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==}
@@ -250,7 +250,7 @@ snapshots:
 
   '@fontsource/ibm-plex-mono@6.0.0': {}
 
-  '@fontsource/ibm-plex-sans@6.0.0': {}
+  '@fontsource/ibm-plex-sans@6.0.1': {}
 
   '@tabler/icons@3.62.0': {}
 
